@@ -12,8 +12,3 @@ Satu repository Git untuk aplikasi NaviBiz dan pekerjaan anggota tim.
 
 Anggota membuat perubahan pada branch dengan nama masing-masing, lalu membuka Pull Request menuju `main`. Tinjau perubahan sebelum merge.
 
-## Menjalankan frontend
-
-Masuk ke `frontend`, jalankan `npm install`, lalu `npm run dev`.
-
-Jangan commit file `.env`, `node_modules`, atau hasil build `dist`.
