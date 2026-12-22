@@ -7,8 +7,8 @@ Satu repository Git untuk aplikasi NaviBiz dan pekerjaan anggota tim.
 - `main`: integrasi tim yang siap dipakai bersama.
 - `alya`: pekerjaan Alya.
 - `zalfa`: pekerjaan Zalfa.
-- `davin`: pekerjaan Davin (modul Konsumen).
-- `zulka`: pekerjaan Zulka (modul Investor).
+- `davin`: pekerjaan Davin.
+- `zulka`: pekerjaan Zulka.
 
 Anggota membuat perubahan pada branch dengan nama masing-masing, lalu membuka Pull Request menuju `main`. Tinjau perubahan sebelum merge.
 
