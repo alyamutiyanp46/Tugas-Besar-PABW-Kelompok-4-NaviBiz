@@ -18,4 +18,4 @@ Panduan langkah demi langkah tersedia di [Panduan GitHub Tim NaviBiz](Panduan_Gi
 
 Masuk ke `frontend`, jalankan `npm install`, lalu `npm run dev`.
 
-Jangan commit file `.env`, `node_modules`, atau hasil build `dist`.
+Jangan commit file `.env`, `node_modules`, atau hasil build `dist`.\n
