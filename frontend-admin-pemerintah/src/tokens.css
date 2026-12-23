@@ -1,0 +1,26 @@
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.125rem; --text-xl: 1.25rem; --text-2xl: 1.5rem; --text-3xl: 1.875rem;
+  --text-display-s: 1.25rem; --text-display: 1.5rem; --text-section: 1.125rem; --text-title: 1rem; --text-lead: 1rem;
+  --text-h1: var(--text-display); --text-h2: var(--text-display-s); --text-h3: var(--text-section); --text-body: var(--text-sm); --text-caption: var(--text-xs);
+  --display-weight: 700;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 300ms;
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: #EFF2F7; --color-paper-2: #FFFFFF; --color-paper-3: #F1F3F6;
+  --color-ink: #080C1A; --color-ink-2: #6A7686; --color-muted: #6A7686;
+  --color-rule: #F3F4F3;
+  --color-field-line: #C9CFD9;
+  --color-accent: #165DFF; --color-accent-strong: #0E4BD9; --color-accent-ink: #FFFFFF; --color-accent-soft: #DBEAFE; --color-focus: #165DFF;
+  --color-success: #15803D; --color-success-soft: #DCFCE7; --color-success-ink: #166534;
+  --color-warning: #92400E; --color-warning-soft: #FEF9C3; --color-warning-ink: #854D0E;
+  --color-danger: #C53030; --color-danger-soft: #FEE2E2; --color-danger-ink: #991B1B;
+  --font-display: "Lexend Deca", ui-sans-serif, system-ui, sans-serif; --font-body: "Lexend Deca", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
+  --radius-card: 16px; --radius-control: 12px; --radius-pill: 999px; --rule-hair: 1px;
+  --shadow-card: 0 1px 2px 0 rgb(8 12 26 / 0.05);
+  --color-scrim: rgb(8 12 26 / 0.55);
+  --shadow-nav: 0 -1px 0 rgb(8 12 26 / 0.08);
+  --tracking-display: -0.02em;
+}
