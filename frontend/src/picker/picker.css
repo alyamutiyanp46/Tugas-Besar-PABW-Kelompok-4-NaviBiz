@@ -1,0 +1,77 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #EFF2F7;
+  color: #080C1A;
+  font-family: "Lexend Deca", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.picker {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+.picker h1 {
+  margin: 0 0 8px;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.picker-lead {
+  margin: 0 0 24px;
+  font-size: 15px;
+  color: #4B5563;
+}
+
+.picker-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 600px) {
+  .picker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.picker-card {
+  display: block;
+  background: #fff;
+  border: 1px solid #DDE3EE;
+  border-radius: 16px;
+  padding: 20px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.picker-card:hover {
+  border-color: #165DFF;
+  box-shadow: 0 4px 16px rgba(22, 93, 255, 0.12);
+}
+
+.picker-card:focus-visible {
+  outline: 2px solid #165DFF;
+  outline-offset: 2px;
+}
+
+.picker-card-title {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.picker-card-desc {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #4B5563;
+}

@@ -16,34 +16,39 @@ Panduan langkah demi langkah tersedia di [Panduan GitHub Tim NaviBiz](Panduan_Gi
 
 ## Struktur aplikasi
 
-Tiap role NaviBiz memiliki aplikasi frontend sendiri di folder terpisah:
+Semua role NaviBiz digabung dalam satu project Vite multi-page di folder `frontend/`. Tiap role tetap punya bundle HTML/CSS/JS sendiri sehingga tampilannya tidak saling menimpa:
 
-| Folder | Role | Branch asal | Teknologi |
+| Entry URL | Role | Branch asal | Teknologi |
 |---|---|---|---|
-| `frontend-admin-pemerintah/` | Admin & Pemerintah | `zulka` | React 19, Vite, Tailwind CSS |
-| `frontend-pemilik-umkm/` | Pemilik UMKM | `alya` | React 18, Vite, Bootstrap, CSS |
-| `frontend-konsumen/` | Konsumen | `davin` | React 19, Vite, TypeScript |
-| `frontend-calon-pemilik/` | Calon Pemilik UMKM | `zalfa` | React 19, Vite, CSS |
+| `/` | Pemilih role (halaman awal) | — | HTML + CSS statis |
+| `/admin-pemerintah.html` | Admin & Pemerintah | `zulka` | React 19, Vite, Tailwind CSS |
+| `/pemilik-umkm.html` | Pemilik UMKM | `alya` | React 19, Vite, CSS |
+| `/konsumen.html` | Konsumen | `davin` | React 19, Vite, TypeScript |
+| `/calon-pemilik.html` | Calon Pemilik UMKM | `zalfa` | React 19, Vite, CSS |
 
 Semua aplikasi saat ini berupa **frontend saja**. Data masih mock di dalam kode (array lokal / `localStorage`); belum ada backend, database, atau API sungguhan.
 
 ## Cara menjalankan
 
-Pilih salah satu folder, lalu jalankan:
+Dari root repository:
 
 ```bash
-cd frontend-admin-pemerintah   # atau folder role lain
+cd frontend
 npm install
 npm run dev
 ```
 
-Vite menampilkan alamat lokal (biasanya `http://localhost:5173`). Hentikan dengan `Ctrl+C`.
+Buka `http://localhost:5173/` untuk memilih role. Tiap role punya URL sendiri (lihat tabel di atas) dan memakai hash routing (`#/...`) sehingga refresh tidak error 404. Hentikan dengan `Ctrl+C`.
 
 Untuk build produksi:
 
 ```bash
 npm run build
 ```
+
+Hasil build ada di `frontend/dist/` berisi 5 file HTML (`index.html`, `admin-pemerintah.html`, `pemilik-umkm.html`, `konsumen.html`, `calon-pemilik.html`) dan aset per role di `frontend/dist/assets/`.
+
+Konfigurasi `.env` diletakkan di `frontend/.env` (salin dari `frontend/.env.example`).
 
 ## Akun login mock
 
@@ -56,7 +61,7 @@ npm run build
 
 ## Catatan backend
 
-Folder `frontend-admin-pemerintah/` sudah menyiapkan client API (`src/shared/api/http.js`) dengan variabel `.env`:
+Folder `frontend/` sudah menyiapkan client API (`src/admin-pemerintah/shared/api/http.js`) dengan variabel `.env`:
 
 ```env
 VITE_USE_MOCK=false

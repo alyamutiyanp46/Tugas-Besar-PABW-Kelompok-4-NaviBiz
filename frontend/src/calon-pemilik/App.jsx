@@ -1,0 +1,172 @@
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './shared/auth/AuthContext.jsx';
+import { ProtectedRoute } from './shared/auth/ProtectedRoute.jsx';
+
+import { SplashPage } from './pages/SplashPage.jsx';
+import { PilihPeranPage } from './pages/PilihPeranPage.jsx';
+import { LoginPage } from './pages/LoginPage.jsx';
+import { RegisterPage } from './pages/RegisterPage.jsx';
+import { VerifyOtpPage } from './pages/VerifyOtpPage.jsx';
+import { RegisterSuccessPage } from './pages/RegisterSuccessPage.jsx';
+import { QuizOnboardingPage } from './pages/QuizOnboardingPage.jsx';
+
+import { DashboardPage } from './pages/DashboardPage.jsx';
+import { PetaPeluangPage } from './pages/PetaPeluangPage.jsx';
+import { ModalPage } from './pages/ModalPage.jsx';
+import { RoadmapPage } from './pages/RoadmapPage.jsx';
+import { RoadmapTahap1Page } from './pages/RoadmapTahap1Page.jsx';
+import { RoadmapTahap2Page } from './pages/RoadmapTahap2Page.jsx';
+import { RoadmapTahap3Page } from './pages/RoadmapTahap3Page.jsx';
+import { RoadmapTahap4Page } from './pages/RoadmapTahap4Page.jsx';
+import { RoadmapTahap5Page } from './pages/RoadmapTahap5Page.jsx';
+import { BPlanPage } from './pages/BPlanPage.jsx';
+import { ForumPage } from './pages/ForumPage.jsx';
+import { ForumDetailPage } from './pages/ForumDetailPage.jsx';
+import { ChatBotPage } from './pages/ChatBotPage.jsx';
+import { ProfilPage } from './pages/ProfilPage.jsx';
+
+const ALLOWED_ROLES = ['calon_pemilik', 'pemilik_umkm'];
+
+function App() {
+  return (
+    <AuthProvider>
+      <HashRouter>
+        <Routes>
+          {/* Public Auth & Onboarding Routes */}
+          <Route path="/" element={<SplashPage />} />
+          <Route path="/pilih-peran" element={<PilihPeranPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/verify-otp" element={<VerifyOtpPage />} />
+          <Route path="/register-success" element={<RegisterSuccessPage />} />
+
+          {/* Role-Protected Routes: Calon Pemilik UMKM */}
+          <Route
+            path="/quiz"
+            element={
+              <ProtectedRoute allowedRoles={ALLOWED_ROLES}>
+                <QuizOnboardingPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={ALLOWED_ROLES}>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/peta"
+            element={
+              <ProtectedRoute allowedRoles={ALLOWED_ROLES}>
+                <PetaPeluangPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/modal"
+            element={
+              <ProtectedRoute allowedRoles={ALLOWED_ROLES}>
+                <ModalPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/roadmap"
+            element={
+              <ProtectedRoute allowedRoles={ALLOWED_ROLES}>
+                <RoadmapPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/roadmap/tahap/1"
+            element={
+              <ProtectedRoute allowedRoles={ALLOWED_ROLES}>
+                <RoadmapTahap1Page />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/roadmap/tahap/2"
+            element={
+              <ProtectedRoute allowedRoles={ALLOWED_ROLES}>
+                <RoadmapTahap2Page />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/roadmap/tahap/3"
+            element={
+              <ProtectedRoute allowedRoles={ALLOWED_ROLES}>
+                <RoadmapTahap3Page />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/roadmap/tahap/4"
+            element={
+              <ProtectedRoute allowedRoles={ALLOWED_ROLES}>
+                <RoadmapTahap4Page />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/roadmap/tahap/5"
+            element={
+              <ProtectedRoute allowedRoles={ALLOWED_ROLES}>
+                <RoadmapTahap5Page />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/bplan"
+            element={
+              <ProtectedRoute allowedRoles={ALLOWED_ROLES}>
+                <BPlanPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/forum"
+            element={
+              <ProtectedRoute allowedRoles={ALLOWED_ROLES}>
+                <ForumPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/forum/:id"
+            element={
+              <ProtectedRoute allowedRoles={ALLOWED_ROLES}>
+                <ForumDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/chat"
+            element={
+              <ProtectedRoute allowedRoles={ALLOWED_ROLES}>
+                <ChatBotPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profil"
+            element={
+              <ProtectedRoute allowedRoles={ALLOWED_ROLES}>
+                <ProfilPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </HashRouter>
+    </AuthProvider>
+  );
+}
+
+export default App;
