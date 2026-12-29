@@ -6,7 +6,6 @@ import { SplashPage } from './pages/SplashPage.jsx';
 import { PilihPeranPage } from './pages/PilihPeranPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
-import { VerifyOtpPage } from './pages/VerifyOtpPage.jsx';
 import { RegisterSuccessPage } from './pages/RegisterSuccessPage.jsx';
 import { QuizOnboardingPage } from './pages/QuizOnboardingPage.jsx';
 
@@ -37,7 +36,6 @@ function App() {
           <Route path="/pilih-peran" element={<PilihPeranPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
-          <Route path="/verify-otp" element={<VerifyOtpPage />} />
           <Route path="/register-success" element={<RegisterSuccessPage />} />
 
           {/* Role-Protected Routes: Calon Pemilik UMKM */}

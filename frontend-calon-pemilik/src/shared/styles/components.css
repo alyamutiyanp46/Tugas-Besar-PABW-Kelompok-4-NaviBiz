@@ -76,7 +76,7 @@ a {
 
 .nb-main-content {
   flex: 1;
-  padding: var(--space-4) var(--space-4) calc(var(--bottom-nav-height) + var(--space-6));
+  padding: var(--space-4) var(--space-4) var(--space-6);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -218,15 +218,16 @@ a {
   color: var(--color-white);
 }
 
-/* === BOTTOM NAVBAR (Figma Alya exact style, item role Calon Pemilik UMKM) === */
+/* === BOTTOM NAVBAR (Docked / tidak mengambang, style Figma Alya) === */
 .nb-bottom-nav {
-  position: fixed;
+  position: sticky;
   bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
   width: 100%;
   max-width: var(--container-max-width);
   height: var(--bottom-nav-height);
+  margin-top: auto;
+  flex-shrink: 0;
   z-index: var(--z-bottom-nav);
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -234,14 +235,7 @@ a {
   padding: 5px 8px max(8px, env(safe-area-inset-bottom));
   background: var(--color-white);
   border-top: 1px solid var(--color-border-subtle);
-  box-shadow: var(--shadow-nav);
-}
-
-@media (min-width: 520px) {
-  .nb-bottom-nav {
-    bottom: var(--space-4);
-    border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
-  }
+  box-shadow: none;
 }
 
 .nb-nav-item {

@@ -85,10 +85,12 @@ export const calonPemilikService = {
 
   async register({ name, email, phone, password }) {
     if (!USE_MOCK) {
-      return apiRequest('/auth/register', {
+      const res = await apiRequest('/auth/register', {
         method: 'POST',
         body: { name, email, phone, password, role: 'calon_pemilik' },
       });
+      if (res?.data?.accessToken) setAccessToken(res.data.accessToken);
+      return res.data ?? res;
     }
 
     await simulateDelay(450);
@@ -99,12 +101,13 @@ export const calonPemilikService = {
       email,
       phone,
       role: 'calon_pemilik',
-      isVerified: false,
+      isVerified: true,
       hasCompletedQuiz: false,
       joinedAt: new Date().toISOString().slice(0, 10),
     };
     writeStore(STORAGE_KEYS.user, user);
-    return { user, otpSentTo: phone };
+    setAccessToken('mock-jwt-token-calon-pemilik');
+    return { user, accessToken: 'mock-jwt-token-calon-pemilik' };
   },
 
   async verifyOtp({ otp }) {

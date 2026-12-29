@@ -24,7 +24,7 @@ export const QUIZ_QUESTIONS = [
     number: 1,
     question: 'Bidang usaha apa yang paling menarik untuk kamu jalankan?',
     helper: 'Pilih bidang yang paling sesuai dengan minatmu. Kami akan menggunakannya untuk memberikan rekomendasi usaha yang lebih relevan.',
-    options: ['Kuliner', 'Fashion', 'Kecantikan', 'Jasa'],
+    options: ['Kuliner', 'Fashion', 'Kecantikan', 'Jasa', 'Lainnya'],
   },
   {
     id: 'modalAwal',

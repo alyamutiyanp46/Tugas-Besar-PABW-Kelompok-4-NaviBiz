@@ -36,10 +36,12 @@ export function AuthProvider({ children }) {
     return session;
   }, []);
 
-  const verifyOtp = useCallback(async (payload) => {
-    const session = await calonPemilikService.verifyOtp(payload);
-    setUser(session.user);
-    setIsAuthenticated(true);
+  const register = useCallback(async (payload) => {
+    const session = await calonPemilikService.register(payload);
+    if (session?.user) {
+      setUser(session.user);
+      setIsAuthenticated(true);
+    }
     return session;
   }, []);
 
@@ -63,7 +65,7 @@ export function AuthProvider({ children }) {
         isAuthenticated,
         initializing,
         login,
-        verifyOtp,
+        register,
         logout,
         refreshProfile,
         setUser,

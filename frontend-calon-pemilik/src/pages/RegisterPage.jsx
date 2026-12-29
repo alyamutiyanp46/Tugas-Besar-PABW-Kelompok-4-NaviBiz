@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User, Mail, Lock } from 'lucide-react';
 import { AppContainer, PageHeader, Button, Input } from '../shared/components/index.js';
-import { calonPemilikService } from '../services/calonPemilikService.js';
+import { useAuth } from '../shared/auth/AuthContext.jsx';
 
 function getStrength(password) {
   if (!password) return null;
@@ -13,6 +13,7 @@ function getStrength(password) {
 
 export function RegisterPage() {
   const navigate = useNavigate();
+  const { register } = useAuth();
   const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', confirm: '' });
   const [agree, setAgree] = useState(false);
   const [errors, setErrors] = useState({});
@@ -44,13 +45,13 @@ export function RegisterPage() {
     if (!validate()) return;
     setLoading(true);
     try {
-      await calonPemilikService.register({
+      await register({
         name: form.name.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
         password: form.password,
       });
-      navigate('/verify-otp', { state: { phone: form.phone.trim() } });
+      navigate('/register-success', { replace: true });
     } catch (err) {
       setServerError(err?.message || 'Registrasi gagal.');
     } finally {
@@ -64,9 +65,8 @@ export function RegisterPage() {
     <AppContainer white>
       <PageHeader title="Buat Akun" onBack={() => navigate('/login')} />
       <div className="auth-body">
-        <div className="step-segments" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }} aria-hidden="true">
+        <div className="step-segments" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }} aria-hidden="true">
           <span className="step-segment is-active" />
-          <span className="step-segment" />
           <span className="step-segment" />
         </div>
 

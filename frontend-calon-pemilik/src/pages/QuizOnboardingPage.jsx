@@ -8,6 +8,7 @@ import {
   Button,
   Badge,
   Card,
+  Input,
   Modal,
   LoadingState,
   ErrorState,
@@ -27,6 +28,7 @@ export function QuizOnboardingPage() {
   const [questions, setQuestions] = useState([]);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState({});
+  const [customBidang, setCustomBidang] = useState('');
   const [recs, setRecs] = useState([]);
   const [detailRec, setDetailRec] = useState(null);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -55,18 +57,29 @@ export function QuizOnboardingPage() {
   const currentQ = questions[step];
   const pct = questions.length > 0 ? Math.round(((step + 1) / questions.length) * 100) : 0;
 
+  const isOtherSelected = currentQ?.id === 'bidangUsaha' && answers.bidangUsaha === 'Lainnya';
+  const canProceed = Boolean(answers[currentQ?.id]) && (!isOtherSelected || customBidang.trim().length > 0);
+
   const handleSelectOption = (option) => {
     setAnswers((prev) => ({ ...prev, [currentQ.id]: option }));
+    if (currentQ.id === 'bidangUsaha' && option !== 'Lainnya') {
+      setCustomBidang('');
+    }
   };
 
   const handleNext = async () => {
+    const finalAnswers =
+      answers.bidangUsaha === 'Lainnya' && customBidang.trim()
+        ? { ...answers, bidangUsaha: customBidang.trim() }
+        : answers;
+
     if (step < questions.length - 1) {
       setStep((s) => s + 1);
       return;
     }
     setSubmitting(true);
     try {
-      const result = await calonPemilikService.submitQuiz(answers);
+      const result = await calonPemilikService.submitQuiz(finalAnswers);
       setRecs(result);
       setPhase('result');
     } catch (err) {
@@ -179,6 +192,18 @@ export function QuizOnboardingPage() {
                   </button>
                 );
               })}
+
+              {isOtherSelected && (
+                <div style={{ marginTop: 4 }}>
+                  <Input
+                    label="Sebutkan bidang usaha yang kamu inginkan"
+                    required
+                    placeholder="cth: Kerajinan tangan, Coffee shop, Fotografi..."
+                    value={customBidang}
+                    onChange={(e) => setCustomBidang(e.target.value)}
+                  />
+                </div>
+              )}
             </div>
 
             <div className="mini-grid-2" style={{ marginTop: 'auto', paddingTop: 12 }}>
@@ -190,7 +215,7 @@ export function QuizOnboardingPage() {
               </Button>
               <Button
                 variant={step === questions.length - 1 ? 'success' : 'primary'}
-                disabled={!answers[currentQ.id]}
+                disabled={!canProceed}
                 loading={submitting}
                 onClick={handleNext}
               >
