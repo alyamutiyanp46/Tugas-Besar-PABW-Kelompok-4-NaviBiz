@@ -21,164 +21,96 @@
 }
 
 /* ============================================================
-   LANDING
+   PILIH PERAN (landing tunggal, diadaptasi dari repositori tim)
    ============================================================ */
-.landing {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: inherit;
-  background: var(--gradient-hero);
-  color: #ffffff;
-  overflow: hidden;
+.role-auth {
+  padding-top: 28px;
 }
-.landing__hero {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 52px var(--page-x) 36px;
+.role-auth .auth__title,
+.role-auth .auth__subtitle {
   text-align: center;
 }
-.landing__hero::before,
-.landing__hero::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-2) 0 auto;
 }
-.landing__hero::before {
-  width: 280px;
-  height: 280px;
-  background: rgba(255, 255, 255, 0.1);
-  top: -110px;
-  right: -100px;
-}
-.landing__hero::after {
-  width: 220px;
-  height: 220px;
-  background: rgba(255, 255, 255, 0.08);
-  bottom: -80px;
-  left: -90px;
-}
-.landing__logo {
-  width: 76px;
-  height: 76px;
-  border-radius: 24px;
-  background: #ffffff;
-  color: var(--color-primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22);
-  margin-bottom: 12px;
-}
-.landing__brand {
-  font-size: var(--text-3xl);
-  font-weight: var(--weight-bold);
-  letter-spacing: -0.02em;
-}
-.landing__rating {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 10px;
-  padding: 6px 14px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-}
-.landing__illustration {
+.role-card {
   position: relative;
-  width: 240px;
-  height: 196px;
-  margin-top: 26px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-}
-.landing__illustration-ring {
-  position: absolute;
-  inset: 8px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  border: 2px dashed rgba(255, 255, 255, 0.32);
-}
-.landing__illustration-card {
-  position: relative;
-  width: 128px;
-  height: 128px;
-  border-radius: 32px;
-  background: #ffffff;
-  color: var(--color-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
-}
-.landing__sheet {
-  margin-top: auto;
+  gap: var(--space-3);
+  min-height: 148px;
+  padding: var(--space-5) var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--color-border);
   background: var(--color-surface);
-  color: var(--color-text);
-  border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
-  padding: 24px var(--space-6) 28px;
-  box-shadow: 0 -12px 32px rgba(15, 23, 42, 0.14);
+  cursor: pointer;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
-.landing__verified {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
-  padding: 5px 12px 5px 6px;
-  border-radius: var(--radius-pill);
+.role-card:hover {
+  border-color: var(--color-primary-light);
+}
+.role-card.is-selected {
+  border-color: var(--color-primary);
   background: var(--color-primary-container);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
+  box-shadow: 0 0 0 1px var(--color-primary), 0 4px 14px rgba(37, 99, 235, 0.12);
+}
+.role-card__check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+}
+.role-card__icon {
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-pill);
+  display: grid;
+  place-items: center;
+  background: var(--color-surface-variant);
+  color: var(--color-text-secondary);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.role-card.is-selected .role-card__icon {
+  background: var(--color-primary-container-strong);
   color: var(--color-primary);
 }
-.landing__verified-icon {
-  width: 24px;
-  height: 24px;
-  border-radius: 8px;
-  background: var(--gradient-primary);
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.landing__title {
-  font-size: 26px;
-  font-weight: var(--weight-bold);
-  line-height: 1.25;
-  text-align: center;
-  margin-bottom: 10px;
+.role-card__label {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
   color: var(--color-text);
 }
-.landing__desc {
-  font-size: var(--text-md);
-  color: var(--color-text-secondary);
-  text-align: center;
-  margin-bottom: 24px;
-  line-height: 1.6;
+.role-card.is-selected .role-card__label {
+  color: var(--color-primary-strong);
+  font-weight: var(--weight-bold);
 }
-.landing__actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.landing__footer {
+.role-notice {
+  margin-bottom: var(--space-3);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-primary-container-strong);
+  background: var(--color-primary-container);
+  color: var(--color-primary-strong);
+  font-size: var(--text-xs);
+  line-height: 1.5;
   text-align: center;
-  font-size: var(--text-2xs);
-  letter-spacing: 0.1em;
-  color: var(--color-text-muted);
-  margin-top: 22px;
-  text-transform: uppercase;
 }
 
 /* ============================================================
-   AUTH (login, register, OTP, sukses)
+   AUTH (login, register, sukses)
    ============================================================ */
 .auth-page {
   background: var(--color-surface);
@@ -363,29 +295,9 @@
   color: var(--color-text-secondary);
   font-weight: var(--weight-semibold);
 }
-.auth__location {
+.auth__footer {
   margin-top: auto;
   padding-top: 18px;
-  text-align: center;
-}
-.auth__location-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 12px;
-  color: var(--color-primary);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-}
-.auth__location-desc {
-  font-size: var(--text-2xs);
-  line-height: 1.6;
-  color: var(--color-text-muted);
-  max-width: 290px;
-  margin: 0 auto 12px;
-}
-.auth__footer {
   text-align: center;
   font-size: var(--text-2xs);
   letter-spacing: 0.1em;
@@ -482,68 +394,6 @@
 }
 .auth-check--error {
   border-color: var(--color-error);
-}
-.otp-hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  margin: 8px 0 26px;
-}
-.otp-hero__icon {
-  width: 68px;
-  height: 68px;
-  border-radius: 22px;
-  background: var(--color-primary-container);
-  color: var(--color-primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 18px;
-}
-.otp-hero .auth__title {
-  margin-bottom: 8px;
-}
-.otp-hero .auth__subtitle {
-  margin-bottom: 0;
-}
-.otp-row {
-  display: flex;
-  gap: 8px;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-.otp-input {
-  width: 100%;
-  height: 54px;
-  text-align: center;
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
-  color: var(--color-text);
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-}
-.otp-input:focus {
-  border-color: var(--color-primary);
-  background: var(--color-surface);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-}
-.otp-input--error {
-  border-color: var(--color-error);
-}
-.otp-resend {
-  text-align: center;
-  font-size: var(--text-xs);
-  color: var(--color-text-secondary);
-  margin-bottom: 20px;
-}
-.otp-resend .auth__link {
-  font-size: var(--text-xs);
-  min-height: 24px;
-  margin-left: 4px;
 }
 .auth--success {
   padding-top: 0;
@@ -772,22 +622,6 @@
   margin-top: auto;
   font-size: var(--text-xs);
   color: var(--color-text-muted);
-}
-.floating-chat {
-  position: fixed;
-  right: max(20px, calc((100vw - var(--app-max-width)) / 2 + 20px));
-  bottom: calc(var(--bottom-nav-height) + 18px);
-  z-index: var(--z-fab);
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: var(--color-surface);
-  color: var(--color-primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--shadow-md);
-  border: 1px solid var(--color-border-subtle);
 }
 
 /* ============================================================

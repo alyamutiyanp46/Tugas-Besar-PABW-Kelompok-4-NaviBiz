@@ -528,6 +528,12 @@
   border: 3px solid var(--color-surface);
   box-shadow: var(--shadow-md);
 }
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
 /* ---------- App header / top bar ---------- */
 .app-header {
@@ -612,16 +618,22 @@
 /* ---------- Bottom navigation ---------- */
 .bottom-nav {
   position: sticky;
+  left: 0;
+  right: 0;
   bottom: 0;
   z-index: var(--z-nav);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   align-items: center;
+  width: 100%;
   min-height: var(--bottom-nav-height);
+  margin: 0;
   padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
   background: var(--color-surface);
   border-top: 1px solid var(--color-border-light);
+  border-radius: 0;
   box-shadow: var(--shadow-nav);
+  flex-shrink: 0;
 }
 .bottom-nav__item {
   display: flex;
@@ -868,6 +880,63 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet-backdrop, .sheet { animation: none; }
+}
+
+/* ---------- Alert dialog ---------- */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fade-in 0.18s ease;
+}
+.dialog {
+  width: 100%;
+  max-width: 340px;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  background: var(--color-surface);
+  border-radius: var(--radius-2xl);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+  animation: dialog-in 0.2s ease;
+}
+.dialog__title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}
+.dialog__desc {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+.dialog .field-error {
+  justify-content: center;
+  text-align: left;
+}
+.dialog__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: var(--space-1);
+}
+@keyframes dialog-in {
+  from { transform: translateY(10px) scale(0.98); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog-backdrop, .dialog { animation: none; }
 }
 
 /* ---------- Toast ---------- */

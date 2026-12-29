@@ -95,12 +95,12 @@ ul, ol {
 
 @media (min-width: 500px) {
   body {
-    padding: 24px 0;
+    padding: 24px 0 0;
   }
 
   .app-frame {
-    min-height: calc(100dvh - 48px);
-    border-radius: var(--radius-3xl);
+    min-height: calc(100dvh - 24px);
+    border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
     box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16);
   }
 }
