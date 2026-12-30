@@ -1,0 +1,19 @@
+# Sajikan hasil build Vite multi-page (frontend/dist/) di http://localhost/PABW/tubes/
+# tanpa perlu mengetik /frontend/dist/ di URL.
+# File seperti pemilik-umkm.html / konsumen.html dilayani langsung dari frontend/dist/.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Akses langsung ke folder frontend/dist/ (mis. /PABW/tubes/frontend/dist/) biarkan apa adanya.
+  RewriteRule ^frontend/dist/ - [L]
+
+  # Root /PABW/tubes/ -> frontend/dist/index.html
+  RewriteRule ^$ frontend/dist/index.html [L]
+
+  # File yang tersedia di frontend/dist/ (assets, dll.) -> layani dari frontend/dist/
+  RewriteCond %{DOCUMENT_ROOT}/PABW/tubes/frontend/dist/$1 -f
+  RewriteRule ^(.+)$ frontend/dist/$1 [L]
+
+  # Fallback: semua path lain -> halaman pemilih role (routing ditangani HashRouter).
+  RewriteRule ^ frontend/dist/index.html [L]
+</IfModule>

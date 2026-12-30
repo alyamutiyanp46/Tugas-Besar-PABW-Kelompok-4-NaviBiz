@@ -1,21 +1,12 @@
-# Node/Vite dependencies and build output
-frontend/node_modules/
-frontend/dist/
-**/node_modules/
-**/dist/
-
-# Local secrets and machine-specific settings
-**/.env
-**/.env.*
-!.env.example
-!.env.*.example
-
-# Runtime logs and uploaded user content
-application/logs/*
-application/uploads/*
-uploads/*
-
-# Operating system and editor files
-Thumbs.db
+node_modules
+dist
+*.tsbuildinfo
+.env
+.env.local
+*.local
 .DS_Store
-.vscode/
+
+# Data & upload runtime backend
+backend/data
+backend/uploads/*
+!backend/uploads/.gitkeep

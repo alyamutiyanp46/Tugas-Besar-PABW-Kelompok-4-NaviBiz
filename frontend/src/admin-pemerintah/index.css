@@ -1,0 +1,32 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: dashboard-template · redesign: full
+ * paper: #EFF2F7 · accent: #165DFF · display: Lexend Deca · body: Lexend Deca
+ * nav: sidebar 280px (drawer mobile) + header 90px · signature: stat cards + ledger table · states: loading, empty, error, full
+ * axes: light/grotesk-sans/chromatic-blue · posture: soft · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, one shell serves sixteen screens, so variety lives in each screen's composition (stat cards, ledger table, form panel, timeline) */
+/* Hallmark · finish-review: subagent · 8 findings · 8 resolved · gap: none */
+@import "./tokens.css";
+@import "./base.css" layer(base);
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { min-height: 100%; }
+  button:not(:disabled):active { transform: translateY(1px); }
+
+  .app-dialog[open] {
+    display: flex;
+    overscroll-behavior: contain;
+  }
+
+  .app-dialog:modal {
+    max-height: 100dvh;
+    overflow-y: auto;
+  }
+
+  .app-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: var(--color-scrim);
+  }
+}
