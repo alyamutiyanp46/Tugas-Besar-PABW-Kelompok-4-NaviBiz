@@ -9,7 +9,7 @@ const EMPTY = { current: '', next: '', confirm: '' };
 export function EditProfilPage() {
   const navigate = useNavigate();
   const { user, setUser } = useAuth();
-  const [editForm, setEditForm] = useState({ name: user?.name || '', phone: user?.phone || '', address: user?.address || '', city: user?.city || '' });
+  const [editForm, setEditForm] = useState({ name: user?.name || '', phone: user?.phone || '', address: user?.address || '', city: user?.city || '', district: user?.district || '' });
   const [pwForm, setPwForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState('');
@@ -47,10 +47,15 @@ export function EditProfilPage() {
             onChange={(e) => setEditForm((p) => ({ ...p, name: e.target.value }))}
           />
           <Input
-            label="Nomor WhatsApp"
+            label="Nomor Telepon"
             prefix="+62"
             value={editForm.phone}
             onChange={(e) => setEditForm((p) => ({ ...p, phone: e.target.value }))}
+          />
+          <Input
+            label="Kecamatan"
+            value={editForm.district}
+            onChange={(e) => setEditForm((p) => ({ ...p, district: e.target.value }))}
           />
           <Input
             label="Kota"

@@ -14,7 +14,7 @@ function getStrength(password) {
 export function RegisterPage() {
   const navigate = useNavigate();
   const { register, logout } = useAuth();
-  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', confirm: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', confirm: '', address: '', district: '', city: '' });
   const [agree, setAgree] = useState(false);
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
@@ -32,7 +32,10 @@ export function RegisterPage() {
     if (!form.name.trim()) next.name = 'Nama lengkap wajib diisi.';
     if (!form.email.trim()) next.email = 'Alamat email wajib diisi.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) next.email = 'Format email tidak valid.';
-    if (!form.phone.trim()) next.phone = 'Nomor WhatsApp wajib diisi.';
+    if (!form.phone.trim()) next.phone = 'Nomor Telepon wajib diisi.';
+    if (!form.address.trim()) next.address = 'Alamat lengkap wajib diisi.';
+    if (!form.district.trim()) next.district = 'Kecamatan wajib diisi.';
+    if (!form.city.trim()) next.city = 'Kabupaten/Kota wajib diisi.';
     if (!form.password) next.password = 'Password wajib diisi.';
     else if (form.password.length < 8) next.password = 'Password minimal 8 karakter.';
     if (form.confirm !== form.password) next.confirm = 'Konfirmasi password tidak cocok.';
@@ -51,6 +54,9 @@ export function RegisterPage() {
         email: form.email.trim(),
         phone: form.phone.trim(),
         password: form.password,
+        address: form.address.trim(),
+        district: form.district.trim(),
+        city: form.city.trim(),
       });
       await logout();
       setSuccessOpen(true);
@@ -95,7 +101,7 @@ export function RegisterPage() {
           />
 
           <Input
-            label="Nomor WhatsApp"
+            label="Nomor Telepon"
             type="tel"
             required
             prefix="+62"
@@ -103,6 +109,33 @@ export function RegisterPage() {
             value={form.phone}
             onChange={(e) => setField('phone', e.target.value)}
             error={errors.phone}
+          />
+
+          <Input
+            label="Alamat Lengkap"
+            required
+            placeholder="Jalan, nomor, RT/RW, desa/kelurahan"
+            value={form.address}
+            onChange={(e) => setField('address', e.target.value)}
+            error={errors.address}
+          />
+
+          <Input
+            label="Kecamatan"
+            required
+            placeholder="cth: Pataruman"
+            value={form.district}
+            onChange={(e) => setField('district', e.target.value)}
+            error={errors.district}
+          />
+
+          <Input
+            label="Kabupaten/Kota"
+            required
+            placeholder="cth: Kota Banjar"
+            value={form.city}
+            onChange={(e) => setField('city', e.target.value)}
+            error={errors.city}
           />
 
           <div className="stack-2">
@@ -189,6 +222,7 @@ export function RegisterPage() {
 
       <Modal
         open={successOpen}
+        variant="sheet"
         onClose={() => navigate('/login', { replace: true, state: { registeredEmail: form.email.trim() } })}
         title="Registrasi Berhasil!"
       >

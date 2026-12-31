@@ -241,6 +241,7 @@ export function mapProfile(row: any) {
     phone: row.phone || '',
     address: row.address || '',
     city: row.city || '',
+    district: row.district || '',
     avatarUrl: row.avatar_url || null,
     role: row.role,
     isVerified: Boolean(row.is_verified),

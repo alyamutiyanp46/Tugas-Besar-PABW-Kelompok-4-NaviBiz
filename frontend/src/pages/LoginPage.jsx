@@ -9,7 +9,6 @@ export function LoginPage() {
   const location = useLocation();
   const { login } = useAuth();
 
-  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState(location.state?.registeredEmail || '');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({});
@@ -21,9 +20,9 @@ export function LoginPage() {
 
   const validate = () => {
     const next = {};
-    if (!email.trim() && !phone.trim()) {
-      next.email = 'Isi alamat email atau nomor WhatsApp.';
-    } else if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!email.trim()) {
+      next.email = 'Alamat email wajib diisi.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       next.email = 'Format alamat email tidak valid.';
     }
     if (!password) {
@@ -42,7 +41,7 @@ export function LoginPage() {
 
     setLoading(true);
     try {
-      const session = await login({ email: email.trim(), phone: phone.trim(), password });
+      const session = await login({ email: email.trim(), password });
       const target = !session?.user?.hasCompletedQuiz
         ? '/quiz'
         : location.state?.from || '/dashboard';
@@ -71,18 +70,6 @@ export function LoginPage() {
         </div>
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
-          <Input
-            label="Nomor WhatsApp"
-            type="tel"
-            prefix="+62"
-            placeholder="812 3456 7890"
-            value={phone}
-            onChange={(e) => {
-              setPhone(e.target.value);
-              setErrors((prev) => ({ ...prev, email: '' }));
-            }}
-          />
-
           <Input
             label="Alamat Email"
             type="email"

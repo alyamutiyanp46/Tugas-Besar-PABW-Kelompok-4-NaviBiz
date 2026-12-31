@@ -24,6 +24,7 @@ import { ForumPage } from './pages/ForumPage.jsx';
 import { ForumDetailPage } from './pages/ForumDetailPage.jsx';
 import { ChatBotPage } from './pages/ChatBotPage.jsx';
 import { ProfilPage } from './pages/ProfilPage.jsx';
+import { BantuanPage } from './pages/BantuanPage.jsx';
 import { EditProfilPage } from './pages/EditProfilPage.jsx';
 import { NotifikasiPage } from './pages/NotifikasiPage.jsx';
 
@@ -159,6 +160,14 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={ALLOWED_ROLES}>
                 <ChatBotPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profil/bantuan"
+            element={
+              <ProtectedRoute allowedRoles={ALLOWED_ROLES}>
+                <BantuanPage />
               </ProtectedRoute>
             }
           />

@@ -59,14 +59,16 @@ export class ProfileController {
     if (body.phone !== undefined) allowed.phone = body.phone;
     if (body.address !== undefined) allowed.address = body.address;
     if (body.city !== undefined) allowed.city = body.city;
+    if (body.district !== undefined) allowed.district = body.district;
     if (body.avatarUrl !== undefined) allowed.avatar_url = body.avatarUrl;
 
-    const { data } = await this.supabase.admin
+    const { data, error } = await this.supabase.admin
       .from('profiles')
       .update(allowed)
       .eq('id', user.id)
       .select('*')
       .single();
+    if (error) throw new InternalServerErrorException(error.message);
 
     return { success: true, data: mapProfile(data) };
   }

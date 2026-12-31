@@ -14,6 +14,7 @@ import {
   Rocket,
   ShieldCheck,
   Lock,
+  Mail,
   MessageSquare,
   Compass,
   Shield,
@@ -31,20 +32,15 @@ import {
 } from '../shared/components/index.js';
 import { useAuth } from '../shared/auth/AuthContext.jsx';
 import { calonPemilikService } from '../services/calonPemilikService.js';
-import { FAQ_ITEMS } from '../services/mockData.js';
 import { getInitials } from '../shared/utils/format.js';
-
-// Ganti dengan nomor WhatsApp admin (format 62..., tanpa + dan spasi)
-const ADMIN_WA = '6280000000000';
 
 export function ProfilPage() {
   const navigate = useNavigate();
   const { user, setUser, logout } = useAuth();
 
-  const [roadmap, setRoadmap] = useState({ currentStage: 3, completionPct: 60 });
+  const [roadmap, setRoadmap] = useState({ currentStage: 1, completionPct: 0 });
   const [businessName, setBusinessName] = useState('Rencana Usaha');
   const [upgradeOpen, setUpgradeOpen] = useState(false);
-  const [helpOpen, setHelpOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
@@ -89,8 +85,12 @@ export function ProfilPage() {
   };
 
   const handleLogout = async () => {
-    await logout();
-    navigate('/', { replace: true });
+    try {
+      await logout();
+    } finally {
+      // Muat ulang ke halaman awal, supaya tidak dialihkan ke /login
+      window.location.replace('/');
+    }
   };
 
   return (
@@ -164,10 +164,15 @@ export function ProfilPage() {
               <span>Progres Roadmap</span>
             </div>
             <div>
-              <strong>{user?.city || 'ID'}</strong>
-              <span>Lokasi</span>
+              <strong>{user?.district || '-'}</strong>
+              <span style={{ fontSize: '10.5px' }}>{user?.city || 'Lokasi belum diisi'}</span>
             </div>
           </div>
+          {user?.address && (
+            <p className="m-0" style={{ position: 'relative', zIndex: 1, marginTop: 10, fontSize: 'var(--text-xs)', opacity: 0.88, overflowWrap: 'anywhere' }}>
+              Alamat: {user.address}
+            </p>
+          )}
         </section>
 
         {/* GROUP 1: BISNIS & AKUN */}
@@ -309,28 +314,10 @@ export function ProfilPage() {
         <section>
           <p className="nb-section-label">Bantuan</p>
           <div className="profile-group-card">
-            <button type="button" className="profile-group-row" onClick={() => setHelpOpen(true)}>
+            <button type="button" className="profile-group-row" onClick={() => navigate('/profil/bantuan')}>
               <div className="row-center" style={{ gap: 12 }}>
                 <span className="profile-group-icon"><HelpCircle size={17} strokeWidth={1.8} /></span>
-                <strong style={{ fontSize: 'var(--text-base)', fontWeight: 600 }}>Bantuan &amp; FAQ</strong>
-              </div>
-              <ChevronRight size={16} color="var(--color-text-muted)" />
-            </button>
-
-            <button
-              type="button"
-              className="profile-group-row"
-              onClick={() => {
-                const text = encodeURIComponent(`Halo Admin NaviBiz, saya ${user?.name || 'pengguna'}. Saya butuh bantuan.`);
-                window.open(`https://wa.me/${ADMIN_WA}?text=${text}`, '_blank', 'noopener');
-              }}
-            >
-              <div className="row-center" style={{ gap: 12 }}>
-                <span className="profile-group-icon"><MessageSquare size={17} strokeWidth={1.8} /></span>
-                <div>
-                  <strong style={{ display: 'block', fontSize: 'var(--text-base)', fontWeight: 600 }}>Hubungi Admin</strong>
-                  <span className="text-muted" style={{ fontSize: '11.5px' }}>Chat lewat WhatsApp</span>
-                </div>
+                <strong style={{ fontSize: 'var(--text-base)', fontWeight: 600 }}>Pusat Bantuan &amp; FAQ</strong>
               </div>
               <ChevronRight size={16} color="var(--color-text-muted)" />
             </button>
@@ -396,18 +383,6 @@ export function ProfilPage() {
         </div>
       </Modal>
 
-      {/* FAQ */}
-      <Modal open={helpOpen} onClose={() => setHelpOpen(false)} title="Bantuan & FAQ">
-        <div className="stack-3">
-          {FAQ_ITEMS.map((item) => (
-            <div key={item.q} className="bplan-info-box stack-2">
-              <strong style={{ color: 'var(--color-text-primary)', fontSize: 'var(--text-sm)' }}>{item.q}</strong>
-              <p className="m-0">{item.a}</p>
-            </div>
-          ))}
-        </div>
-      </Modal>
-
       {/* SYARAT & PRIVASI */}
       <Modal open={privacyOpen} onClose={() => setPrivacyOpen(false)} title="Syarat & Privasi">
         <p className="text-sm m-0" style={{ color: 'var(--color-text-secondary)', lineHeight: 1.6 }}>
@@ -416,14 +391,16 @@ export function ProfilPage() {
       </Modal>
 
       {/* LOGOUT */}
-      <Modal open={logoutOpen} onClose={() => setLogoutOpen(false)} title="Keluar dari Akun?">
+      <Modal open={logoutOpen} variant="sheet" onClose={() => setLogoutOpen(false)} title="Keluar dari NaviBiz?">
         <div className="stack-4">
           <p className="text-sm m-0" style={{ color: 'var(--color-text-secondary)' }}>
-            Kamu harus masuk kembali untuk mengakses rencana bisnis dan roadmap-mu.
+            Kamu perlu masuk kembali untuk melihat rencana bisnis dan progres roadmap-mu.
           </p>
           <div className="mini-grid-2">
             <Button variant="secondary" onClick={() => setLogoutOpen(false)}>Batal</Button>
-            <Button variant="danger" onClick={handleLogout}>Ya, Keluar</Button>
+            <Button variant="danger-soft" onClick={handleLogout}>
+              <LogOut size={17} /> Keluar
+            </Button>
           </div>
         </div>
       </Modal>

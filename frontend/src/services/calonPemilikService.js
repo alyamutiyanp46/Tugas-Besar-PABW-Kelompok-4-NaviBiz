@@ -85,11 +85,11 @@ export const calonPemilikService = {
     return { user, accessToken: 'mock-jwt-token-calon-pemilik' };
   },
 
-  async register({ name, email, phone, password }) {
+  async register({ name, email, phone, password, address, district, city }) {
     if (!USE_MOCK) {
       const res = await apiRequest('/auth/register', {
         method: 'POST',
-        body: { name, email, phone, password, role: 'calon_pemilik' },
+        body: { name, email, phone, password, address, district, city, role: 'calon_pemilik' },
       });
       if (res?.data?.accessToken) setAccessToken(res.data.accessToken);
       return res.data ?? res;
@@ -102,6 +102,9 @@ export const calonPemilikService = {
       name,
       email,
       phone,
+      address,
+      district,
+      city,
       role: 'calon_pemilik',
       isVerified: true,
       hasCompletedQuiz: false,

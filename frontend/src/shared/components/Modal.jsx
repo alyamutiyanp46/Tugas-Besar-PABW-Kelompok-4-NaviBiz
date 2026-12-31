@@ -29,6 +29,9 @@ export function Modal({
       aria-label={title || 'Dialog'}
     >
       <div className="nb-modal-panel" onClick={(e) => e.stopPropagation()}>
+        {variant === 'sheet' && (
+          <div aria-hidden="true" style={{ width: 42, height: 5, borderRadius: 999, background: '#e2e8f0', margin: '-8px auto 14px' }} />
+        )}
         {(title || !hideClose) && (
           <div className="nb-modal-header">
             <h2 className="nb-modal-title">{title || ''}</h2>
