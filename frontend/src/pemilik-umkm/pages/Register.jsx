@@ -41,16 +41,22 @@ export default function Register() {
     setErrors({});
     setLoading(true);
     try {
-      const res = await api.post('/auth/register', {
-        full_name: form.full_name,
-        email: form.email,
-        whatsapp_number: form.whatsapp_number,
+      const response = await api.post('/auth/register', {
+        full_name: form.full_name.trim(),
+        email: form.email.trim().toLowerCase(),
+        whatsapp_number: form.whatsapp_number.trim(),
         password: form.password,
         password_confirmation: form.password_confirmation,
         role: 'umkm',
       });
-      localStorage.setItem('navibiz_token', res.data.accessToken);
-      localStorage.setItem('navibiz_user', JSON.stringify(res.data.user));
+      const result = response.data?.data || response.data;
+      if (!result?.accessToken || !result?.user) throw new Error('Backend tidak mengembalikan sesi pendaftaran.');
+      localStorage.setItem('navibiz_token', result.accessToken);
+      localStorage.setItem('navibiz_user', JSON.stringify({
+        ...result.user,
+        full_name: result.user.full_name || result.user.name || '',
+        whatsapp_number: result.user.whatsapp_number || result.user.phone || '',
+      }));
       navigate('/setup-store', { replace: true });
     } catch (err) {
       const data = err.response?.data || {};
@@ -62,10 +68,11 @@ export default function Register() {
         password: fieldErrors.password || '',
         password_confirmation: fieldErrors.password_confirmation || '',
       };
+      const message = Array.isArray(data.message) ? data.message.join(' ') : data.message;
       setErrors(
         Object.values(mapped).some(Boolean)
           ? mapped
-          : { general: data.message || err.message || 'Registrasi gagal.' },
+          : { general: message || err.message || 'Registrasi gagal.' },
       );
     } finally {
       setLoading(false);
@@ -212,13 +219,6 @@ export default function Register() {
 
           <button className="btn-primary-full" type="submit" disabled={loading}>
             {loading ? 'Memproses...' : 'Daftar Sekarang'}
-          </button>
-
-          <div className="divider-with-text">atau daftar dengan</div>
-
-          <button type="button" className="btn-social-new">
-            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" width="20" height="20" />
-            Daftar dengan Google
           </button>
         </form>
 

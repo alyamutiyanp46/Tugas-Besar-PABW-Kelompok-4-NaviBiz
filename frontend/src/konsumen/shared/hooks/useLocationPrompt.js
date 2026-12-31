@@ -17,6 +17,54 @@ function isLocationDismissed() {
         return false;
     }
 }
+/** Reset status dialog lokasi agar pop up muncul lagi setelah login. */
+export function resetLocationPrompt() {
+    try {
+        window.localStorage.removeItem(GRANTED_KEY);
+        window.sessionStorage.removeItem(DISMISSED_KEY);
+    }
+    catch {
+        // Abaikan bila storage tidak tersedia.
+    }
+}
+/** Ambil koordinat lokasi yang sudah diizinkan sebelumnya (jika ada). */
+export function getGrantedLocation() {
+    try {
+        const raw = window.localStorage.getItem(GRANTED_KEY);
+        if (!raw)
+            return null;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed?.lat !== 'number' || typeof parsed?.lng !== 'number')
+            return null;
+        return parsed;
+    }
+    catch {
+        return null;
+    }
+}
+/** Ubah koordinat menjadi nama lokasi yang mudah dibaca, fallback ke koordinat. */
+export async function resolveLocationName(lat, lng) {
+    try {
+        const response = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&localityLanguage=id`);
+        if (response.ok) {
+            const data = await response.json();
+            const city = String(data.city || data.locality || '').trim();
+            const admin = Array.isArray(data.localityInfo?.administrative) ? data.localityInfo.administrative : [];
+            const province = String(admin[2]?.name || '').trim();
+            const parts = [];
+            if (city)
+                parts.push(city);
+            if (province && province.toLowerCase() !== city.toLowerCase())
+                parts.push(province);
+            if (parts.length > 0)
+                return parts.join(', ');
+        }
+    }
+    catch {
+        // Jaringan tidak tersedia — pakai koordinat sebagai fallback.
+    }
+    return `Lokasi aktif (${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)})`;
+}
 /**
  * Menampilkan dialog izin lokasi secara otomatis saat halaman dibuka,
  * lalu meminta lokasi asli perangkat lewat navigator.geolocation.
@@ -63,7 +111,10 @@ export function useLocationPrompt(options = {}) {
             }
             setRequesting(false);
             setOpen(false);
-            onGranted?.();
+            onGranted?.({
+                lat: position.coords.latitude,
+                lng: position.coords.longitude,
+            });
         }, (geoError) => {
             setRequesting(false);
             if (geoError.code === geoError.PERMISSION_DENIED) {

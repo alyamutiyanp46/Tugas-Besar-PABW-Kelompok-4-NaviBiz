@@ -164,6 +164,7 @@ export interface Ulasan {
 export interface UlasanResponse extends Ulasan {
   umkmId?: string;
   pesananId?: string | null;
+  userId?: string | null;
   createdAt?: string;
 }
 

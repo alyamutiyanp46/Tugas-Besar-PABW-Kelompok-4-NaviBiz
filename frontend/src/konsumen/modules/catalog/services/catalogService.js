@@ -98,4 +98,45 @@ export const catalogService = {
         mockReviews.push(review);
         return clone(review);
     },
+    async createUmkmReview(umkmId, input) {
+        if (!USE_MOCK) {
+            return apiRequest(`/umkm/${umkmId}/ulasan`, { method: 'POST', body: input });
+        }
+        await mockDelay(360);
+        const review = {
+            id: `rev_${Date.now()}`,
+            umkmId,
+            userId: mockState.currentUser?.id ?? null,
+            authorName: mockState.currentUser?.name ?? 'Kamu',
+            authorColor: '#bfdbfe',
+            rating: input.rating,
+            timeAgo: 'Baru saja',
+            body: input.body,
+        };
+        mockReviews.unshift(review);
+        return clone(review);
+    },
+    async updateUmkmReview(reviewId, input) {
+        if (!USE_MOCK) {
+            return apiRequest(`/ulasan/${reviewId}`, { method: 'PATCH', body: input });
+        }
+        await mockDelay(320);
+        const review = mockReviews.find((item) => item.id === reviewId);
+        if (!review)
+            throw new ApiError('Ulasan tidak ditemukan.', 404);
+        review.rating = input.rating;
+        review.body = input.body;
+        review.timeAgo = 'Baru saja';
+        return clone(review);
+    },
+    async deleteUmkmReview(reviewId) {
+        if (!USE_MOCK) {
+            return apiRequest(`/ulasan/${reviewId}`, { method: 'DELETE' });
+        }
+        await mockDelay(300);
+        const index = mockReviews.findIndex((item) => item.id === reviewId);
+        if (index >= 0)
+            mockReviews.splice(index, 1);
+        return { id: reviewId, deleted: true };
+    },
 };

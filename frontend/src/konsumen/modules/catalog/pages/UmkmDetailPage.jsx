@@ -4,7 +4,10 @@ import { Icon } from '../../../shared/components/Icon';
 import { Button } from '../../../shared/components/Button';
 import { Rating, ImagePlaceholder, SectionHeader, Badge, Avatar, Card, Tabs } from '../../../shared/components/Primitives';
 import { LoadingState, ErrorState, EmptyState } from '../../../shared/components/States';
+import { BottomSheet } from '../../../shared/components/BottomSheet';
+import { Textarea } from '../../../shared/components/Field';
 import { useAsync } from '../../../shared/hooks/useAsync';
+import { useAuth } from '../../auth/context/AuthContext';
 import { useCart } from '../../cart/context/CartContext';
 import { formatRupiah } from '../../../shared/utils/format';
 import { useToast } from '../../../shared/context/ToastContext';
@@ -20,10 +23,19 @@ const TABS = [
 export default function UmkmDetailPage() {
     const { umkmId = '' } = useParams();
     const navigate = useNavigate();
+    const { user } = useAuth();
     const { addItem, itemCount } = useCart();
     const { toast } = useToast();
     const [tab, setTab] = useState('produk');
     const [favoriteBusy, setFavoriteBusy] = useState(false);
+    const [reviewOpen, setReviewOpen] = useState(false);
+    const [editingReview, setEditingReview] = useState(null);
+    const [reviewRating, setReviewRating] = useState(5);
+    const [reviewBody, setReviewBody] = useState('');
+    const [reviewSaving, setReviewSaving] = useState(false);
+    const [reviewError, setReviewError] = useState(null);
+    const [deleteTarget, setDeleteTarget] = useState(null);
+    const [deleteBusy, setDeleteBusy] = useState(false);
     const { data, loading, error, reload, setData } = useAsync(async () => {
         const [umkm, productsPage, reviews] = await Promise.all([
             catalogService.getUmkm(umkmId),
@@ -46,6 +58,72 @@ export default function UmkmDetailPage() {
         }
         finally {
             setFavoriteBusy(false);
+        }
+    };
+    const openCreateReview = () => {
+        setEditingReview(null);
+        setReviewRating(5);
+        setReviewBody('');
+        setReviewError(null);
+        setReviewOpen(true);
+    };
+    const openEditReview = (review) => {
+        setEditingReview(review);
+        setReviewRating(review.rating);
+        setReviewBody(review.body);
+        setReviewError(null);
+        setReviewOpen(true);
+    };
+    const closeReviewSheet = () => {
+        if (reviewSaving)
+            return;
+        setReviewOpen(false);
+        setEditingReview(null);
+    };
+    const submitReview = async () => {
+        const body = reviewBody.trim();
+        if (body.length < 3) {
+            setReviewError('Tulis ulasan minimal 3 karakter.');
+            return;
+        }
+        setReviewSaving(true);
+        setReviewError(null);
+        try {
+            if (editingReview) {
+                await catalogService.updateUmkmReview(editingReview.id, { rating: reviewRating, body });
+                toast('Ulasan berhasil diperbarui.', 'success');
+            }
+            else {
+                await catalogService.createUmkmReview(umkmId, { rating: reviewRating, body });
+                toast('Ulasan berhasil dikirim. Terima kasih!', 'success');
+            }
+            setReviewOpen(false);
+            setEditingReview(null);
+            setTab('ulasan');
+            reload();
+        }
+        catch (err) {
+            setReviewError(getErrorMessage(err));
+        }
+        finally {
+            setReviewSaving(false);
+        }
+    };
+    const confirmDeleteReview = async () => {
+        if (!deleteTarget)
+            return;
+        setDeleteBusy(true);
+        try {
+            await catalogService.deleteUmkmReview(deleteTarget.id);
+            toast('Ulasan berhasil dihapus.', 'success');
+            setDeleteTarget(null);
+            reload();
+        }
+        catch (err) {
+            toast(getErrorMessage(err), 'error');
+        }
+        finally {
+            setDeleteBusy(false);
         }
     };
     const quickAdd = (product) => {
@@ -182,6 +260,16 @@ export default function UmkmDetailPage() {
                       <Rating value={review.rating}/>
                     </div>
                     <p className="review-card__body">{review.body}</p>
+                    {user && review.userId === user.id && (<div className="review-card__actions">
+                        <button type="button" className="review-card__action" onClick={() => openEditReview(review)}>
+                          <Icon name="edit" size={14}/>
+                          Edit
+                        </button>
+                        <button type="button" className="review-card__action review-card__action--danger" onClick={() => setDeleteTarget(review)}>
+                          <Icon name="delete" size={14}/>
+                          Hapus
+                        </button>
+                      </div>)}
                   </article>)))}
             </section>)}
 
@@ -215,9 +303,11 @@ export default function UmkmDetailPage() {
 
       <div className="action-bar">
         <div className="action-bar__row">
-          <Button variant="outline" size="lg" icon="chat" style={{ flex: 1 }} onClick={() => navigate(`/chat/${umkmId}`)}>
-            Chat Penjual
-          </Button>
+          {tab === 'ulasan' ? (<Button variant="outline" size="lg" icon="rate_review" style={{ flex: 1 }} onClick={openCreateReview}>
+              Berikan Ulasan
+            </Button>) : (<Button variant="outline" size="lg" icon="chat" style={{ flex: 1 }} onClick={() => navigate(`/chat/${umkmId}`)}>
+              Chat Penjual
+            </Button>)}
           <Button size="lg" icon="shopping_bag" style={{ flex: 1.35 }} onClick={() => {
             if (listProducts.length > 0)
                 navigate(`/umkm/${umkmId}/produk/${listProducts[0].id}`);
@@ -228,5 +318,47 @@ export default function UmkmDetailPage() {
           </Button>
         </div>
       </div>
+
+      <BottomSheet open={reviewOpen} onClose={closeReviewSheet} title={editingReview ? 'Edit Ulasan' : 'Beri Ulasan'}>
+        <div className="stack" style={{ gap: 14 }}>
+          <p className="text-sm text-secondary" style={{ lineHeight: 1.5 }}>
+            {editingReview ? 'Perbarui ulasanmu untuk ' : 'Bagikan pengalamanmu di '}
+            <strong>{umkm.name}</strong>
+          </p>
+          <div className="row" role="radiogroup" aria-label="Rating" style={{ gap: 6 }}>
+            {[1, 2, 3, 4, 5].map((value) => (<button key={value} type="button" role="radio" aria-checked={reviewRating === value} aria-label={`${value} bintang`} className="icon-btn" onClick={() => setReviewRating(value)}>
+                <span style={{ color: value <= reviewRating ? '#f59e0b' : '#cbd5e1', display: 'inline-flex' }}>
+                  <Icon name="star" size={28} filled={value <= reviewRating}/>
+                </span>
+              </button>))}
+          </div>
+          <Textarea label="Ulasan" value={reviewBody} onChange={(event) => {
+            setReviewBody(event.target.value);
+            setReviewError(null);
+        }} maxLength={300} showCounter placeholder="Bagikan pengalamanmu berbelanja di UMKM ini..." error={reviewError ?? undefined}/>
+          <Button block size="lg" loading={reviewSaving} onClick={submitReview}>
+            {editingReview ? 'Simpan Perubahan' : 'Kirim Ulasan'}
+          </Button>
+        </div>
+      </BottomSheet>
+
+      <BottomSheet open={Boolean(deleteTarget)} onClose={() => {
+            if (!deleteBusy)
+                setDeleteTarget(null);
+        }} title="Hapus Ulasan">
+        <div className="stack" style={{ gap: 14 }}>
+          <p className="text-sm text-secondary" style={{ lineHeight: 1.5 }}>
+            Yakin ingin menghapus ulasan ini? Tindakan ini tidak dapat dibatalkan.
+          </p>
+          <div className="row" style={{ gap: 10 }}>
+            <Button variant="secondary" block onClick={() => setDeleteTarget(null)} disabled={deleteBusy}>
+              Batal
+            </Button>
+            <Button variant="danger" block loading={deleteBusy} onClick={confirmDeleteReview}>
+              Hapus
+            </Button>
+          </div>
+        </div>
+      </BottomSheet>
     </div>);
 }

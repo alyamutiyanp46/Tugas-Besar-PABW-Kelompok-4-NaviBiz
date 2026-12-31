@@ -66,18 +66,18 @@ VITE_API_URL=http://localhost:3000/api
 
 | Role | Kredensial |
 | --- | --- |
-| Konsumen | Email `budi.setiawan@example.com`, WhatsApp `81234567890`, password `password123` |
+| Konsumen | Email `budi.setiawan@example.com`, password `password123` |
 | Pemilik UMKM | Email `sari.dewi@example.com`, password `password123` (toko `Warung Bu Sari`) |
 | Admin | Email `admin@navibiz.id`, password `password123` |
 | Pemerintah | Mock: email valid apa saja + password minimal 8 karakter |
-| Calon Pemilik UMKM | Mock: daftar akun baru atau tombol Google demo |
+| Calon Pemilik UMKM | Mock: daftar akun baru |
 
 Pemilik UMKM juga bisa mendaftar akun baru di aplikasi; setelah daftar akan masuk ke langkah setup toko, lalu produk yang dibuat langsung muncul di katalog Konsumen.
 
 ## Integrasi Konsumen ↔ Pemilik UMKM
 
 - `POST /api/auth/register` menerima field Konsumen (`name`, `phone`) maupun Pemilik UMKM (`full_name`, `whatsapp_number`, `password_confirmation`, `role: "umkm"`).
-- `POST /api/auth/login` menerima `{ phone, email, password }` (Konsumen) atau `{ email, password }` (Pemilik UMKM).
+- `POST /api/auth/login` menerima `{ email, password }` untuk semua role (Konsumen, Pemilik UMKM, Admin). Format lama `{ phone, email, password }` tetap didukung.
 - Toko milik Pemilik UMKM otomatis dibuatkan baris UMKM di katalog Konsumen; produk yang aktif (`is_active = true`) tampil di `GET /api/umkm/:umkmId/products`, dan produk yang dinonaktifkan tidak tampil.
 - Endpoint Pemilik UMKM: `/api/store`, `/api/products`, `/api/transactions`, `/api/forum`, `/api/chat`, serta Modul 4: `/api/owner/pesanan`, `/api/owner/feedback`, `/api/pembinaan` (detail di [`backend/README.md`](backend/README.md)).
 - Modul 4 (Transaksi dan Layanan Konsumen) sudah lengkap di backend: `GET /api/beranda`, `/api/umkm`, `/api/keranjang`, `/api/orders`, `/api/orders/:id/lacak`, `/api/orders/:id/ulasan`, `/api/orders/:id/laporan`, `/api/notifications`, dan endpoint Pemilik UMKM `/api/owner/pesanan/*` (konfirmasi, pengiriman, status, feedback) — mengikuti sequence diagram SRS Gambar 67, 70, dan 75.

@@ -73,13 +73,13 @@ Folder upload (`uploads/`) dibuat otomatis. `SeedService` mengisi data awal seca
 
 | Role | Kredensial |
 | --- | --- |
-| Konsumen | Email `budi.setiawan@example.com`, WhatsApp `81234567890`, password `password123` |
+| Konsumen | Email `budi.setiawan@example.com`, password `password123` |
 | Pemilik UMKM | Email `sari.dewi@example.com`, password `password123` (toko `Warung Bu Sari`) |
 | Admin | Email `admin@navibiz.id`, password `password123` |
 
 ## Auth
 
-- `POST /auth/login` menerima `{ phone, email, password }` untuk Konsumen, atau `{ email, password }` untuk Pemilik UMKM/Admin.
+- `POST /auth/login` menerima `{ email, password }` untuk semua role (Konsumen, Pemilik UMKM, Admin). Format lama `{ phone, email, password }` tetap didukung.
 - `POST /auth/register` menerima field Konsumen (`name`, `phone`, `email`, `password`) atau field Pemilik UMKM (`full_name`, `whatsapp_number`, `email`, `password`, `password_confirmation`, `role: "umkm"`). Role default `konsumen`.
 - Respons sesi: `{ accessToken, user }`. `user` memuat `name`/`full_name` dan `phone`/`whatsapp_number` sekaligus agar kompatibel dengan kedua frontend.
 

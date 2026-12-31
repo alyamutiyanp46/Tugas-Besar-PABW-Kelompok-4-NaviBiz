@@ -9,29 +9,13 @@ export const authService = {
         if (!USE_MOCK)
             return apiRequest('/auth/login', { method: 'POST', body: input });
         await mockDelay(480);
-        const phone = normalizePhone(input.phone);
         const email = input.email.trim().toLowerCase();
-        const fieldErrors = {};
-        const phoneExists = mockState.accounts.some((account) => normalizePhone(account.user.phone) === phone);
-        const emailExists = mockState.accounts.some((account) => account.user.email.toLowerCase() === email);
-        if (!phoneExists)
-            fieldErrors.phone = 'Nomor WhatsApp belum terdaftar.';
-        if (!emailExists)
-            fieldErrors.email = 'Alamat email belum terdaftar.';
-        if (phoneExists && emailExists) {
-            const account = mockState.accounts.find((item) => normalizePhone(item.user.phone) === phone && item.user.email.toLowerCase() === email);
-            if (!account) {
-                fieldErrors.phone = 'Nomor WhatsApp dan email tidak cocok.';
-                fieldErrors.email = 'Nomor WhatsApp dan email tidak cocok.';
-            }
-            else if (account.password !== input.password) {
-                fieldErrors.password = 'Password salah.';
-            }
+        const account = mockState.accounts.find((item) => item.user.email.toLowerCase() === email);
+        if (!account || account.password !== input.password) {
+            throw new ApiError('Email atau password salah.', 401, {
+                password: 'Email atau password salah.',
+            });
         }
-        if (Object.keys(fieldErrors).length > 0) {
-            throw new ApiError('Nomor WhatsApp, email, atau password salah.', 401, fieldErrors);
-        }
-        const account = mockState.accounts.find((item) => normalizePhone(item.user.phone) === phone && item.user.email.toLowerCase() === email);
         mockState.currentUser = clone(account.user);
         const session = {
             accessToken: 'mock-access-token',
@@ -85,14 +69,6 @@ export const authService = {
             accessToken: 'mock-access-token',
             user: clone(newUser),
         };
-        mockState.session = session;
-        return clone(session);
-    },
-    async loginWithGoogle() {
-        if (!USE_MOCK)
-            return apiRequest('/auth/google', { method: 'POST' });
-        await mockDelay(500);
-        const session = { accessToken: 'mock-access-token', user: clone(mockState.currentUser) };
         mockState.session = session;
         return clone(session);
     },

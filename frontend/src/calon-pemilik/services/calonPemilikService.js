@@ -58,11 +58,11 @@ function nowTime() {
 
 export const calonPemilikService = {
   /* === AUTH === */
-  async login({ email, phone, password }) {
+  async login({ email, password }) {
     if (!USE_MOCK) {
       const res = await apiRequest('/auth/login', {
         method: 'POST',
-        body: { email, phone, password },
+        body: { email, password },
       });
       if (res?.data?.accessToken) setAccessToken(res.data.accessToken);
       return res.data;
@@ -76,7 +76,6 @@ export const calonPemilikService = {
     const user = {
       ...existing,
       email: email || existing.email,
-      phone: phone || existing.phone,
     };
     writeStore(STORAGE_KEYS.user, user);
     setAccessToken('mock-jwt-token-calon-pemilik');

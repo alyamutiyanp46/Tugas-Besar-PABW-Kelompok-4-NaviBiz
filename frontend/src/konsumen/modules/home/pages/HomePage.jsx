@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '../../../shared/components/Icon';
 import { SearchField } from '../../../shared/components/SearchField';
@@ -7,22 +7,60 @@ import { LoadingState, ErrorState, EmptyState } from '../../../shared/components
 import { BottomNav } from '../../../shared/components/BottomNav';
 import { LocationDialog } from '../../../shared/components/LocationDialog';
 import { useAsync } from '../../../shared/hooks/useAsync';
-import { useLocationPrompt } from '../../../shared/hooks/useLocationPrompt';
+import { getGrantedLocation, resolveLocationName, useLocationPrompt } from '../../../shared/hooks/useLocationPrompt';
 import { useToast } from '../../../shared/context/ToastContext';
 import { useAuth } from '../../auth/context/AuthContext';
 import { useCart } from '../../cart/context/CartContext';
 import { homeService } from '../services/homeService';
 import { catalogService } from '../../catalog/services/catalogService';
 import { notificationService } from '../../notifications/services/notificationService';
+import { profileService } from '../../profile/services/profileService';
 /** Screen 3 — Beranda (Figma hal. 3). */
 export default function HomePage() {
     const navigate = useNavigate();
-    const { user } = useAuth();
+    const { user, setUser } = useAuth();
     const { itemCount } = useCart();
     const { toast } = useToast();
+    const syncLocation = useCallback(async (coords) => {
+        if (!user || !coords)
+            return;
+        const location = await resolveLocationName(coords.lat, coords.lng);
+        const payload = {
+            name: user.name,
+            email: user.email,
+            phone: (user.phone ?? '').replace(/\D/g, ''),
+            location,
+            avatarUrl: user.avatarUrl ?? null,
+        };
+        try {
+            const updated = await profileService.updateProfile(payload);
+            setUser(updated);
+        }
+        catch {
+            // Tetap tampilkan lokasi di perangkat walau sinkronisasi profil gagal.
+            setUser({ ...user, location });
+        }
+    }, [user, setUser]);
+    const handleLocationGranted = useCallback(async (coords) => {
+        await syncLocation(coords);
+        toast('Lokasi berhasil diaktifkan.', 'success');
+    }, [syncLocation, toast]);
     const { open: locationOpen, requesting: locationLoading, error: locationError, requestLocation, dismiss: dismissLocation, } = useLocationPrompt({
-        onGranted: () => toast('Lokasi berhasil diaktifkan.', 'success'),
+        onGranted: handleLocationGranted,
     });
+    const syncedLocationRef = useRef(false);
+    useEffect(() => {
+        if (syncedLocationRef.current || !user)
+            return;
+        const current = (user.location ?? '').trim();
+        if (current && current !== 'Lokasi belum diatur')
+            return;
+        const granted = getGrantedLocation();
+        if (!granted)
+            return;
+        syncedLocationRef.current = true;
+        syncLocation(granted).catch(() => { });
+    }, [user, syncLocation]);
     const [query, setQuery] = useState('');
     const { data, loading, error, reload } = useAsync(async () => {
         const [categories, nearby, unread] = await Promise.all([
@@ -38,13 +76,10 @@ export default function HomePage() {
     };
     return (<div className="page">
       <header className="app-header home-header">
-        <button type="button" className="icon-btn" aria-label="Buka menu" onClick={() => navigate('/profil')}>
-          <Icon name="menu" size={26}/>
-        </button>
         <div className="grow">
           <p className="location-label">Lokasi Sekarang</p>
           <button type="button" className="location-value" aria-label="Ubah lokasi" onClick={() => navigate('/cari?filter=1')}>
-            {user?.location ?? 'Sudirman, Jakarta'}
+            <span className="location-value__text truncate">{user?.location ?? 'Sudirman, Jakarta'}</span>
             <Icon name="expand_more" size={18}/>
           </button>
         </div>
@@ -86,7 +121,7 @@ export default function HomePage() {
                   <EmptyState icon="storefront" title="Belum ada UMKM di sekitarmu" description="Coba perluas radius pencarian." actionLabel="Cari UMKM" onAction={() => navigate('/cari')}/>
                 </Card>) : (<div className="stack">
                   {data.nearby.items.map((umkm) => (<button key={umkm.id} type="button" className="umkm-card" onClick={() => navigate(`/umkm/${umkm.id}`)}>
-                      <ImagePlaceholder icon={umkm.imageIcon} accent={umkm.accent} size={96} radius={12}/>
+                      <ImagePlaceholder icon={umkm.imageIcon} accent={umkm.accent} size={96} radius={18}/>
                       <span className="umkm-card__body">
                         <span className="umkm-card__top">
                           <span className="umkm-card__name truncate">{umkm.name}</span>

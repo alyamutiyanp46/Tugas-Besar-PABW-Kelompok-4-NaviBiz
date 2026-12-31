@@ -8,13 +8,14 @@ import { Toko } from './entities/toko.entity.js';
 import { Ulasan } from './entities/ulasan.entity.js';
 import { PencarianController } from './pencarian.controller.js';
 import { PencarianService } from './pencarian.service.js';
+import { UlasanController } from './ulasan.controller.js';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Toko, Produk, Kategori, Ulasan, Favorite]),
     UsersModule,
   ],
-  controllers: [PencarianController],
+  controllers: [PencarianController, UlasanController],
   providers: [PencarianService],
   exports: [PencarianService],
 })

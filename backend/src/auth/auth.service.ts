@@ -32,7 +32,7 @@ export class AuthService {
   async login(dto: LoginDto): Promise<AuthSessionResponse> {
     const email = dto.email.trim().toLowerCase();
 
-    // Pemilik UMKM masuk hanya dengan email + password.
+    // Login email + password (berlaku untuk Konsumen, Pemilik UMKM, dan Admin).
     if (!dto.phone?.trim()) {
       const user = await this.usersService.findByEmail(email);
       if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
@@ -40,9 +40,6 @@ export class AuthService {
           message: 'Email atau password salah.',
           fieldErrors: { password: 'Email atau password salah.' },
         });
-      }
-      if (user.role !== 'umkm' && user.role !== 'admin') {
-        throw new UnauthorizedException('Akun ini bukan akun Pemilik UMKM.');
       }
       return this.buildSession(user);
     }

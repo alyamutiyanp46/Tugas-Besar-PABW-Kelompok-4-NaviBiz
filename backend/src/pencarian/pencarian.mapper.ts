@@ -51,6 +51,7 @@ export function toUlasanResponse(ulasan: Ulasan): UlasanResponse {
     id: ulasan.id,
     umkmId: ulasan.umkmId,
     pesananId: ulasan.pesananId,
+    userId: ulasan.userId,
     authorName: ulasan.authorName,
     authorColor: ulasan.authorColor,
     rating: ulasan.getRating(),

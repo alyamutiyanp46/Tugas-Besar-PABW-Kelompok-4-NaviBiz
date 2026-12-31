@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { authService } from '../services/authService';
 import { ApiError } from '../../../shared/services/api';
+import { resetLocationPrompt } from '../../../shared/hooks/useLocationPrompt';
 const STORAGE_KEY = 'navibiz.session';
 const AuthContext = createContext(null);
 function readStoredSession() {
@@ -48,16 +49,13 @@ export function AuthProvider({ children }) {
     const login = useCallback(async (input) => {
         const session = await authService.login(input);
         persist(session);
+        resetLocationPrompt();
         return session.user;
     }, [persist]);
     const register = useCallback(async (input) => {
         const session = await authService.register(input);
         persist(session);
-        return session.user;
-    }, [persist]);
-    const loginWithGoogle = useCallback(async () => {
-        const session = await authService.loginWithGoogle();
-        persist(session);
+        resetLocationPrompt();
         return session.user;
     }, [persist]);
     const logout = useCallback(async () => {
@@ -95,12 +93,11 @@ export function AuthProvider({ children }) {
         isAuthenticated: Boolean(user),
         login,
         register,
-        loginWithGoogle,
         logout,
         refreshUser,
         setUser,
         hasRole: (role) => user?.role === role,
-    }), [user, loading, login, register, loginWithGoogle, logout, refreshUser, setUser]);
+    }), [user, loading, login, register, logout, refreshUser, setUser]);
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 export function useAuth() {

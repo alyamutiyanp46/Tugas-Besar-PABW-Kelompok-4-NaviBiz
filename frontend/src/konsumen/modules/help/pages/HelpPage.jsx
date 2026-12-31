@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { Icon } from '../../../shared/components/Icon';
 import { Button } from '../../../shared/components/Button';
 import { TopBar } from '../../../shared/components/AppHeader';
-import { useToast } from '../../../shared/context/ToastContext';
-import { openWhatsApp } from '../../../shared/utils/whatsapp';
 const FAQS = [
     {
         q: 'Bagaimana cara memesan produk dari UMKM?',
@@ -28,7 +26,6 @@ const FAQS = [
 ];
 /** Sub-halaman profil — Pusat Bantuan. */
 export default function HelpPage() {
-    const { toast } = useToast();
     const [openIndex, setOpenIndex] = useState(0);
     return (<div className="page">
       <TopBar title="Pusat Bantuan"/>
@@ -61,18 +58,11 @@ export default function HelpPage() {
             Masih butuh bantuan?
           </p>
           <p className="text-sm text-secondary" style={{ marginBottom: 14, lineHeight: 1.6 }}>
-            Hubungi tim dukungan NaviBiz melalui kanal berikut.
+            Hubungi tim dukungan NaviBiz melalui email berikut.
           </p>
           <div className="stack" style={{ gap: 10 }}>
-            <Button variant="outline" block icon="mail" onClick={() => toast('Email dukungan: bantuan@navibiz.id')}>
+            <Button variant="outline" block icon="mail" onClick={() => window.open('https://mail.google.com/mail/?view=cm&fs=1&to=support@navibiz.id', '_blank', 'noopener,noreferrer')}>
               Email Dukungan
-            </Button>
-            <Button variant="secondary" block icon="chat" onClick={() => {
-            const opened = openWhatsApp('6281234567890', 'Halo tim dukungan NaviBiz, saya butuh bantuan.');
-            if (!opened)
-                toast('Kanal live chat belum tersedia.', 'error');
-        }}>
-              Live Chat
             </Button>
           </div>
         </div>
