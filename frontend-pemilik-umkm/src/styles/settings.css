@@ -1,5 +1,5 @@
 /* Settings / Akun CSS */
-.set-bg { background: #F9FAFB; min-height: 100vh; position: relative; }
+.set-bg { background: #F9FAFB; height: 100vh; height: 100dvh; min-height: 0; position: relative; overflow-y: auto; overscroll-behavior-y: contain; padding-bottom: 88px; }
 .set-header { padding: 24px 24px 16px; }
 .set-title { font-size: 20px; font-weight: 700; color: #111827; }
 
@@ -112,3 +112,18 @@
 .logout-dialog-actions button { flex: 1; min-height: 44px; border-radius: 12px; font: inherit; font-weight: 650; cursor: pointer; }
 .logout-cancel { border: 1px solid #D1D5DB; background: #fff; color: #374151; }
 .logout-confirm { border: 1px solid #EF4444; background: #EF4444; color: #fff; }
+.settings-modal-backdrop.logout-backdrop { align-items: flex-end; padding: 0; }
+.logout-dialog { width: min(100%, 390px); max-height: min(90vh, 430px); padding: 12px 18px max(20px, env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; }
+.logout-dialog-handle { width: 38px; height: 4px; margin: 0 auto 16px; border-radius: 999px; background: #E2E8F0; }
+.logout-dialog .settings-modal-header { align-items: center; margin-bottom: 12px; }
+.logout-dialog .settings-modal-header h2 { font-size: 15px; }
+.logout-dialog .settings-modal-close { width: 30px; height: 30px; background: transparent; }
+.logout-dialog > p { margin: 0 0 16px; font-size: 13px; }
+.logout-dialog-actions button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; }
+.logout-dialog-actions .logout-confirm { border-color: #FEE2E2; background: #FEE2E2; color: #EF4444; }
+@media (min-width: 430px) {
+  .settings-modal-backdrop.logout-backdrop { justify-content: center; padding: 0; }
+  .logout-dialog { border-radius: 22px 22px 0 0; }
+}
+
+

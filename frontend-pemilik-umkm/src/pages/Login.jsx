@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Store, Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import BrandLogo from '../components/BrandLogo.jsx';
 import api from '../services/api.js';
 
 export default function Login() {
@@ -45,12 +46,7 @@ export default function Login() {
 
   return (
     <main className="auth-screen">
-      <div className="login-header-new">
-        <div className="login-logo-box">
-          <Store size={24} strokeWidth={2.5} />
-        </div>
-        <div className="login-logo-text">NaviBiz</div>
-      </div>
+      <div className="login-header-new"><BrandLogo className="login-brand-logo" /></div>
 
       <div className="auth-body">
         <h1 className="auth-title-new">Masuk ke Akun</h1>
@@ -108,13 +104,6 @@ export default function Login() {
           <button className="btn-primary-full" type="submit" disabled={loading} style={{ marginTop: '24px' }}>
             {loading ? 'Memproses...' : 'Masuk'}
           </button>
-
-          <div className="divider-with-text">atau</div>
-
-          <button type="button" className="btn-social-new">
-            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" width="20" height="20" />
-            Masuk dengan Google
-          </button>
         </form>
 
         <div className="auth-footer-link">
@@ -124,3 +113,4 @@ export default function Login() {
     </main>
   );
 }
+

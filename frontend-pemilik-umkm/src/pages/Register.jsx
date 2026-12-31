@@ -209,13 +209,6 @@ export default function Register() {
           <button className="btn-primary-full" type="submit" disabled={loading}>
             {loading ? 'Memproses...' : 'Daftar Sekarang'}
           </button>
-
-          <div className="divider-with-text">atau daftar dengan</div>
-
-          <button type="button" className="btn-social-new">
-            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" width="20" height="20" />
-            Daftar dengan Google
-          </button>
         </form>
 
         <div className="auth-footer-link">

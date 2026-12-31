@@ -19,6 +19,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
+    setError('');
     try {
       const [summaryRes, chartRes, salesRes, storeRes] = await Promise.all([
         api.get('/dashboard/summary'), api.get('/transactions/chart?period=weekly'), api.get('/sales'), api.get('/store'),
@@ -29,9 +30,16 @@ export default function Dashboard() {
       setStore(dataOf(storeRes) || null);
       setError('');
     } catch (err) {
-      setError(err.response?.data?.message || 'Data dashboard gagal dimuat. Pastikan backend aktif dan Anda sudah masuk.');
+      if (err.response?.status === 401) {
+        localStorage.removeItem('navibiz_token');
+        localStorage.removeItem('navibiz_user');
+        navigate('/login', { replace: true });
+        return;
+      }
+      const message = err.response?.data?.message;
+      setError(Array.isArray(message) ? message.join(' ') : (message || 'Data dashboard gagal dimuat. Periksa koneksi backend dan Supabase.'));
     } finally { setLoading(false); }
-  }, []);
+  }, [navigate]);
 
   useEffect(() => {
     try { setUser(JSON.parse(localStorage.getItem('navibiz_user') || '{}')); } catch { setUser({}); }
@@ -71,24 +79,23 @@ export default function Dashboard() {
         </div>
         <div onClick={() => navigate('/sales')} style={{ cursor: 'pointer', background: 'rgba(255,255,255,0.05)', borderRadius: 16, padding: 12, margin: '16px -12px 12px', border: '1px solid rgba(255,255,255,0.1)' }}>
           <div className="dash-revenue-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span>OMZET HARI INI</span><BarChart2 size={16} color="rgba(255,255,255,0.7)" /></div>
-          <div className="dash-revenue-amount">{rupiah(summary.omzet_hari_ini)}</div>
+          <div className="dash-revenue-amount">{loading || error ? '—' : rupiah(summary.omzet_hari_ini)}</div>
           <div className="dash-revenue-sub">Berdasarkan transaksi tersimpan hari ini</div>
         </div>
         <div className="dash-header-stats">
-          <div className="dash-hstat-card"><div className="dash-hstat-val">{summary.total_produk || 0}</div><div className="dash-hstat-label">Produk</div></div>
-          <div className="dash-hstat-card"><div className="dash-hstat-val">{rupiah(summary.laba_bersih)}</div><div className="dash-hstat-label">Laba bersih hari ini</div></div>
-          <div className="dash-hstat-card"><div className="dash-hstat-val">{summary.stok_hampir_habis || 0}</div><div className="dash-hstat-label">Stok rendah</div></div>
+          <div className="dash-hstat-card"><div className="dash-hstat-val">{loading || error ? '—' : (summary.total_produk || 0)}</div><div className="dash-hstat-label">Produk</div></div>
+          <div className="dash-hstat-card"><div className="dash-hstat-val">{loading || error ? '—' : rupiah(summary.laba_bersih)}</div><div className="dash-hstat-label">Laba bersih hari ini</div></div>
+          <div className="dash-hstat-card"><div className="dash-hstat-val">{loading || error ? '—' : (summary.stok_hampir_habis || 0)}</div><div className="dash-hstat-label">Stok rendah</div></div>
         </div>
       </div>
 
-      {error && <div role="alert" style={{ margin: 16, padding: 12, borderRadius: 12, background: '#FEE2E2', color: '#991B1B', fontSize: 13 }}>{error}</div>}
-      {loading && <div style={{ padding: '12px 20px', color: '#64748B', fontSize: 13 }}>Memuat data terbaru…</div>}
+      {(loading || error) && <div role={error ? 'alert' : 'status'} className={'dash-fetch-status' + (error ? ' is-error' : '')}>{error || 'Memuat data terbaru…'}</div>}
 
       <div className="dash-stats-grid">
-        <div className="dash-white-card"><div className="dash-wc-icon blue"><ShoppingCart size={20} /></div><div className="dash-wc-label">Total Produk</div><div className="dash-wc-value">{summary.total_produk || 0}</div></div>
-        <div className="dash-white-card"><div className="dash-wc-icon orange"><AlertTriangle size={20} /></div><div className="dash-wc-label">Stok Hampir Habis</div><div className="dash-wc-value">{summary.stok_hampir_habis || 0} produk</div></div>
-        <div className="dash-white-card"><div className="dash-wc-icon green"><ReceiptText size={20} /></div><div className="dash-wc-label">Laba Bersih Hari Ini</div><div className="dash-wc-value">{rupiah(summary.laba_bersih)}</div></div>
-        <div className="dash-white-card"><div className="dash-wc-icon purple"><Package size={20} /></div><div className="dash-wc-label">Produk Terdaftar</div><div className="dash-wc-value">{summary.total_produk || 0}</div></div>
+        <div className="dash-white-card"><div className="dash-wc-icon blue"><ShoppingCart size={20} /></div><div className="dash-wc-label">Total Produk</div><div className="dash-wc-value">{loading || error ? '—' : (summary.total_produk || 0)}</div></div>
+        <div className="dash-white-card"><div className="dash-wc-icon orange"><AlertTriangle size={20} /></div><div className="dash-wc-label">Stok Hampir Habis</div><div className="dash-wc-value">{loading || error ? '—' : (String(summary.stok_hampir_habis || 0) + ' produk')}</div></div>
+        <div className="dash-white-card"><div className="dash-wc-icon green"><ReceiptText size={20} /></div><div className="dash-wc-label">Laba Bersih Hari Ini</div><div className="dash-wc-value">{loading || error ? '—' : rupiah(summary.laba_bersih)}</div></div>
+        <div className="dash-white-card"><div className="dash-wc-icon purple"><Package size={20} /></div><div className="dash-wc-label">Produk Terdaftar</div><div className="dash-wc-value">{loading || error ? '—' : (summary.total_produk || 0)}</div></div>
       </div>
 
       <div className="dash-section" style={{ paddingBottom: 0 }}><div className="dash-white-card" style={{ padding: '20px 16px' }}>
@@ -125,3 +132,6 @@ export default function Dashboard() {
     </div>
   );
 }
+
+
+

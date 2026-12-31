@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Store, Clock, HelpCircle, FileText, Info, ChevronRight, ChevronDown,
-  Edit2, Phone, LogOut, Headset, Mail, MessageSquare,
+  Edit2, Phone, LogOut, Headset, Mail, X,
 } from 'lucide-react';
 import BottomNav from '../components/BottomNav';
 import PageShell from '../components/PageShell.jsx';
@@ -180,7 +180,6 @@ export default function Settings() {
           <strong>Masih butuh bantuan?</strong>
           <p>Hubungi tim dukungan NaviBiz melalui kanal berikut.</p>
           <a className="help-contact-button primary" href="mailto:support@navibiz.id"><Mail size={17} /> Email Dukungan</a>
-          <button type="button" className="help-contact-button" onClick={() => { setNotice('Live chat belum tersedia. Silakan gunakan Email Dukungan.'); window.setTimeout(() => setNotice(''), 3000); }}><MessageSquare size={17} /> Live Chat</button>
         </div>
         {notice && <p className="settings-notice" role="status">{notice}</p>}
         <BottomNav />
@@ -243,13 +242,14 @@ export default function Settings() {
       {notice && <p className="settings-notice" role="status">{notice}</p>}
       <BottomNav />
       {confirmLogout && (
-        <div className="settings-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setConfirmLogout(false); }}>
+        <div className="settings-modal-backdrop logout-backdrop">
           <section className="settings-modal logout-dialog" role="alertdialog" aria-modal="true" aria-labelledby="logout-title" aria-describedby="logout-description">
-            <div className="settings-modal-header"><h2 id="logout-title">Keluar dari akun?</h2></div>
-            <p id="logout-description">Kamu perlu masuk kembali untuk menggunakan NaviBiz.</p>
+            <div className="logout-dialog-handle" aria-hidden="true" />
+            <div className="settings-modal-header"><h2 id="logout-title">Keluar dari NaviBiz?</h2><button type="button" className="settings-modal-close" aria-label="Batal keluar" onClick={() => setConfirmLogout(false)}><X size={20} /></button></div>
+            <p id="logout-description">Kamu perlu masuk kembali untuk melihat data toko dan laporanmu.</p>
             <div className="logout-dialog-actions">
               <button type="button" className="logout-cancel" onClick={() => setConfirmLogout(false)}>Batal</button>
-              <button type="button" className="logout-confirm" onClick={logout}>Keluar</button>
+              <button type="button" className="logout-confirm" onClick={logout}><LogOut size={16} /> Keluar</button>
             </div>
           </section>
         </div>
@@ -257,3 +257,8 @@ export default function Settings() {
     </div>
   );
 }
+
+
+
+
+

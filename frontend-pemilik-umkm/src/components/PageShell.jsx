@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Store } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import BrandLogo from './BrandLogo.jsx';
 import BottomNavigation from './BottomNavigation.jsx';
 
 export default function PageShell({
@@ -27,9 +28,7 @@ export default function PageShell({
               <ArrowLeft size={20} />
             </button>
           ) : (
-            <div className="header-logo-icon">
-              <Store size={20} />
-            </div>
+            <BrandLogo mark className="page-brand-mark" />
           )}
           <div>
             <div className="header-title">{title}</div>
@@ -49,3 +48,4 @@ export default function PageShell({
     </div>
   );
 }
+

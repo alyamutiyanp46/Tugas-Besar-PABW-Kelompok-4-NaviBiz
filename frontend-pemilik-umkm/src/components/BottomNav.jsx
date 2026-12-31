@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Home, ShoppingBag, Package, BarChart2, Settings } from 'lucide-react';
+import { Home, ShoppingBag, Package, BarChart2, UserRound } from 'lucide-react';
 
 export default function BottomNav() {
   const navigate = useNavigate();
@@ -15,7 +15,7 @@ export default function BottomNav() {
         style={{ background: 'none', border: 'none', cursor: 'pointer' }}
       >
         <Home size={24} />
-        <span>Home</span>
+        <span>Beranda</span>
       </button>
       <button 
         className={`bottom-nav-link ${path.includes('/kasir') ? 'active' : ''}`}
@@ -23,7 +23,7 @@ export default function BottomNav() {
         style={{ background: 'none', border: 'none', cursor: 'pointer' }}
       >
         <ShoppingBag size={24} />
-        <span>Sales</span>
+        <span>Penjualan</span>
       </button>
       <button 
         className={`bottom-nav-link ${path === '/stok' ? 'active' : ''}`}
@@ -46,9 +46,10 @@ export default function BottomNav() {
         onClick={() => navigate('/pengaturan')}
         style={{ background: 'none', border: 'none', cursor: 'pointer' }}
       >
-        <Settings size={24} />
-        <span>Pengaturan</span>
+        <UserRound size={24} />
+        <span>Profil</span>
       </button>
     </div>
   );
 }
+

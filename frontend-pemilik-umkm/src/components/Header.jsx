@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowLeft, LogOut, Store } from 'lucide-react';
+import { ArrowLeft, LogOut } from 'lucide-react';
+import BrandLogo from './BrandLogo.jsx';
 import { useNavigate } from 'react-router-dom';
 
 export default function Header({ title, subtitle, showBack = false, showLogout = false }) {
@@ -19,9 +20,7 @@ export default function Header({ title, subtitle, showBack = false, showLogout =
             <ArrowLeft size={18} />
           </button>
         ) : (
-          <div className="brand-mark">
-            <Store size={22} />
-          </div>
+          <BrandLogo mark className="page-brand-mark" />
         )}
         <div className="min-w-0">
           <h1 className="page-title mb-0">{title}</h1>
@@ -36,3 +35,4 @@ export default function Header({ title, subtitle, showBack = false, showLogout =
     </header>
   );
 }
+

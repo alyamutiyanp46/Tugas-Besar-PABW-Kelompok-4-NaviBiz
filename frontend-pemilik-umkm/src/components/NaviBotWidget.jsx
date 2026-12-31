@@ -1,17 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bot, Send, X } from 'lucide-react';
+import { ArrowLeft, Bot, Send } from 'lucide-react';
+import BottomNav from './BottomNav.jsx';
 
 const initialMessages = [
   {
     from: 'bot',
     text: 'Halo! Saya NaviBot 🤖 Asisten AI bisnis UMKM Anda. Tanya seputar penjualan, stok, laporan, atau strategi usaha!',
-    time: '07.00',
+    time: '',
   },
   { from: 'user', text: 'Tips tingkatkan penjualan', time: '' },
   {
     from: 'bot',
-    text: 'Tips meningkatkan omzet: • Flash sale rutin setiap Jumat sore • Paket bundling 3 produk harga spesial • Program referral: ajak teman = diskon.',
-    time: '07.00',
+    text: 'Tips meningkatkan omzet:\n• Flash sale rutin setiap Jumat sore\n• Paket bundling 3 produk harga spesial\n• Program referral: ajak teman = diskon.',
+    time: '',
   },
 ];
 
@@ -45,56 +46,55 @@ export default function NaviBotWidget() {
     setInput('');
   };
 
+  if (open) {
+    return (
+      <section className="navibot-fullscreen" aria-label="Chat NaviBot">
+        <header className="navibot-fullscreen-header">
+          <button className="navibot-back-button" type="button" aria-label="Kembali ke dashboard" onClick={() => setOpen(false)}>
+            <ArrowLeft size={22} />
+          </button>
+          <div className="navibot-fullscreen-icon"><Bot size={21} /></div>
+          <div className="navibot-fullscreen-copy">
+            <strong>NaviBot AI</strong>
+            <span><i /> Online · siap membantu</span>
+          </div>
+        </header>
+
+        <div className="navibot-fullscreen-messages" aria-live="polite">
+          {messages.map((message, index) => (
+            <div className={'navibot-fullscreen-row ' + message.from} key={message.from + '-' + index}>
+              {message.from === 'bot' && <div className="navibot-fullscreen-avatar"><Bot size={15} /></div>}
+              <div className="navibot-fullscreen-message">
+                <div className="navibot-fullscreen-bubble">{message.text}</div>
+                {message.time && <time>{message.time}</time>}
+              </div>
+            </div>
+          ))}
+          <div ref={messagesEndRef} />
+        </div>
+
+        <form className="navibot-fullscreen-composer" onSubmit={sendMessage}>
+          <input
+            aria-label="Tulis pesan ke NaviBot"
+            placeholder="Tanya NaviBot..."
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+          />
+          <button type="submit" aria-label="Kirim pesan" disabled={!input.trim()}>
+            <Send size={18} />
+          </button>
+        </form>
+        <div className="navibot-fullscreen-navigation" onClick={() => setOpen(false)}><BottomNav /></div>
+      </section>
+    );
+  }
+
   return (
     <div className="navibot-widget">
-      {open && (
-        <section className="navibot-panel" aria-label="Chat NaviBot">
-          <header className="navibot-header">
-            <div className="navibot-header-icon"><Bot size={18} /></div>
-            <div className="navibot-header-copy">
-              <strong>NaviBot AI</strong>
-              <span><i /> Online · siap membantu</span>
-            </div>
-            <button className="navibot-header-close" type="button" aria-label="Tutup chat" onClick={() => setOpen(false)}>
-              <X size={18} />
-            </button>
-          </header>
-
-          <div className="navibot-messages" aria-live="polite">
-            {messages.map((message, index) => (
-              <div className={`navibot-message-row ${message.from}`} key={`${message.from}-${index}`}>
-                {message.from === 'bot' && <div className="navibot-message-avatar"><Bot size={14} /></div>}
-                <div className="navibot-message-content">
-                  <div className="navibot-bubble">{message.text}</div>
-                  {message.time && <time>{message.time}</time>}
-                </div>
-              </div>
-            ))}
-            <div ref={messagesEndRef} />
-          </div>
-
-          <form className="navibot-composer" onSubmit={sendMessage}>
-            <input
-              aria-label="Tulis pesan ke NaviBot"
-              placeholder="Tanya NaviBot..."
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-            />
-            <button type="submit" aria-label="Kirim pesan" disabled={!input.trim()}>
-              <Send size={16} />
-            </button>
-          </form>
-        </section>
-      )}
-
-      <button
-        className={`fab-navibot ${open ? 'is-open' : ''}`}
-        type="button"
-        aria-label={open ? 'Tutup NaviBot' : 'Buka NaviBot'}
-        onClick={() => setOpen((value) => !value)}
-      >
-        {open ? <X size={24} /> : <><Bot size={23} /><span className="navibot-unread">1</span></>}
-      </button>
+    <button className="fab-navibot" type="button" aria-label="Buka NaviBot" onClick={() => setOpen(true)}>
+      <Bot size={23} />
+      <span className="navibot-unread">1</span>
+    </button>
     </div>
   );
 }

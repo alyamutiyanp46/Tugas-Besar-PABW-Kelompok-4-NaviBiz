@@ -540,3 +540,6 @@
   margin-top: 16px;
   width: 100%;
 }
+
+.splash-brand-logo { width: min(74vw, 250px); margin-bottom: 32px; }
+.login-brand-logo { width: 176px; }
