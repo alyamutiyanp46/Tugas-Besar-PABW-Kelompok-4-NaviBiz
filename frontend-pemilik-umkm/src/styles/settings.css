@@ -92,3 +92,23 @@
 .settings-modal-form input { box-sizing: border-box; width: 100%; min-height: 46px; padding: 0 13px; border: 1px solid #D1D5DB; border-radius: 11px; color: #111827; font: inherit; font-weight: 400; outline: none; }
 .settings-modal-form input:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
 .settings-modal-form p { margin: -2px 0 0; color: #6B7280; font-size: 12px; line-height: 1.5; }
+.help-card { background: #fff; border: 1px solid #E8EDF3; border-radius: 20px; margin: 0 18px 14px; padding: 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, .035); }
+.help-card-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; color: #111827; font-size: 14px; }
+.help-card-heading strong, .help-card-heading small { display: block; }
+.help-card-heading small { margin-top: 3px; color: #6B7280; font-size: 12px; font-weight: 400; }
+.help-icon { display: grid; width: 40px; height: 40px; place-items: center; flex: 0 0 auto; border-radius: 50%; color: #2563EB; background: #EFF6FF; }
+.help-faq { border-bottom: 1px solid #F1F3F6; }
+.help-faq:last-child { border-bottom: 0; }
+.help-faq-question { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border: 0; background: transparent; color: #111827; text-align: left; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.help-faq-question svg { flex: 0 0 auto; color: #6B7280; transition: transform .18s ease; }
+.help-faq-question svg.is-open { transform: rotate(180deg); }
+.help-faq-answer { margin: -2px 0 13px; color: #657182; font-size: 13px; line-height: 1.55; }
+.help-contact-card > strong { color: #111827; font-size: 14px; }
+.help-contact-card > p { margin: 7px 0 12px; color: #6B7280; font-size: 12px; line-height: 1.5; }
+.help-contact-button { display: flex; width: 100%; min-height: 42px; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; border: 1px solid #E3E8EF; border-radius: 13px; background: #fff; color: #536173; font: inherit; font-size: 13px; font-weight: 650; text-decoration: none; cursor: pointer; }
+.help-contact-button.primary { border-color: #7398F2; color: #3266D5; }
+.logout-dialog > p { margin: -5px 0 20px; color: #667085; font-size: 14px; line-height: 1.5; }
+.logout-dialog-actions { display: flex; gap: 10px; }
+.logout-dialog-actions button { flex: 1; min-height: 44px; border-radius: 12px; font: inherit; font-weight: 650; cursor: pointer; }
+.logout-cancel { border: 1px solid #D1D5DB; background: #fff; color: #374151; }
+.logout-confirm { border: 1px solid #EF4444; background: #EF4444; color: #fff; }

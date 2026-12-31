@@ -5,7 +5,7 @@ import api from '../services/api.js';
 
 export default function Login() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ wa: '', email: '', password: '' });
+  const [form, setForm] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -57,22 +57,6 @@ export default function Login() {
         <p className="auth-subtitle-new">Kelola bisnis Anda dimanapun, kapanpun</p>
 
         <form onSubmit={onLogin}>
-          {/* Nomor Telepon */}
-          <div className="input-group-new">
-            <label className="label-new">Nomor Telepon</label>
-            <div className="wa-group-new">
-              <div className="wa-prefix-new">+62</div>
-              <input
-                name="wa"
-                className="wa-input-new"
-                type="tel"
-                placeholder="812 3456 7890"
-                value={form.wa}
-                onChange={handleChange}
-              />
-            </div>
-          </div>
-
           {/* Email */}
           <div className="input-group-new">
             <label className="label-new">Alamat Email</label>

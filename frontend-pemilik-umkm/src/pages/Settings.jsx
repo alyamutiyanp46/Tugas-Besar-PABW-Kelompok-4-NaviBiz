@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Store, MessageCircle, Clock, HelpCircle, FileText, Info,
-  ChevronRight, Edit2, Phone,
+  Store, Clock, HelpCircle, FileText, Info, ChevronRight, ChevronDown,
+  Edit2, Phone, LogOut, Headset, Mail, MessageSquare,
 } from 'lucide-react';
 import BottomNav from '../components/BottomNav';
 import PageShell from '../components/PageShell.jsx';
@@ -19,6 +19,8 @@ export default function Settings() {
   const [user, setUser] = useState(() => readJson('navibiz_user', {}));
   const [editor, setEditor] = useState('');
   const [notice, setNotice] = useState('');
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [openFaq, setOpenFaq] = useState(0);
   const [profileForm, setProfileForm] = useState({ full_name: '', email: '', whatsapp_number: '' });
   const [openTime, setOpenTime] = useState('07:00');
   const [closeTime, setCloseTime] = useState('22:00');
@@ -79,6 +81,36 @@ export default function Settings() {
     window.setTimeout(() => setNotice(''), 2500);
   };
 
+  const logout = () => {
+    localStorage.removeItem('navibiz_token');
+    localStorage.removeItem('navibiz_user');
+    setConfirmLogout(false);
+    navigate('/login', { replace: true });
+  };
+
+  const faqs = [
+    {
+      question: 'Bagaimana cara menambahkan produk baru?',
+      answer: 'Buka menu Produk atau Stok, tekan tombol tambah produk, lalu isi nama, harga, stok awal, dan informasi produk lainnya. Simpan untuk menambahkannya ke daftar produk toko.',
+    },
+    {
+      question: 'Bagaimana cara mencatat penjualan?',
+      answer: 'Buka menu Kasir, pilih produk dan jumlahnya, lalu simpan transaksi. Penjualan tersimpan pada riwayat transaksi dan digunakan dalam ringkasan keuangan.',
+    },
+    {
+      question: 'Bagaimana cara memperbarui stok produk?',
+      answer: 'Buka menu Stok, pilih produk yang ingin diperbarui, lalu gunakan aksi restock untuk menambahkan jumlah stok.',
+    },
+    {
+      question: 'Di mana saya melihat laporan keuangan?',
+      answer: 'Buka menu Laporan untuk melihat pendapatan, pengeluaran, dan laba berdasarkan periode harian, mingguan, atau bulanan.',
+    },
+    {
+      question: 'Bagaimana cara mengubah informasi toko?',
+      answer: 'Buka Pengaturan, pilih Profil Toko, ubah informasi yang diperlukan, lalu tekan Simpan Perubahan.',
+    },
+  ];
+
   const name = user.full_name || user.name || 'Akun NaviBiz';
   const [openHour, openMinute] = openTime.split(':').map(Number);
   const [closeHour, closeMinute] = closeTime.split(':').map(Number);
@@ -120,6 +152,37 @@ export default function Settings() {
           <p style={{ color: '#6B7280', fontSize: 12, lineHeight: 1.5 }}>Jam sekarang {clockLabel} WIB. Status buka/tutup diperbarui otomatis berdasarkan jam operasional toko.</p>
           <button className="btn-primary-full" type="submit">Simpan Jam</button>
         </form>
+        <BottomNav />
+      </PageShell>
+    );
+  }
+
+  if (editor === 'help') {
+    return (
+      <PageShell title="Pusat Bantuan" showBack onBack={() => setEditor('')} showBottomNav={false}>
+        <div className="help-card">
+          <div className="help-card-heading">
+            <span className="help-icon"><Headset size={20} /></span>
+            <span><strong>Ada yang bisa kami bantu?</strong><small>Pertanyaan yang sering diajukan</small></span>
+          </div>
+          <div className="help-faq-list">
+            {faqs.map((faq, index) => (
+              <div className="help-faq" key={faq.question}>
+                <button type="button" className="help-faq-question" aria-expanded={openFaq === index} onClick={() => setOpenFaq(openFaq === index ? -1 : index)}>
+                  <span>{faq.question}</span><ChevronDown size={17} className={openFaq === index ? 'is-open' : ''} />
+                </button>
+                {openFaq === index && <p className="help-faq-answer">{faq.answer}</p>}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="help-card help-contact-card">
+          <strong>Masih butuh bantuan?</strong>
+          <p>Hubungi tim dukungan NaviBiz melalui kanal berikut.</p>
+          <a className="help-contact-button primary" href="mailto:support@navibiz.id"><Mail size={17} /> Email Dukungan</a>
+          <button type="button" className="help-contact-button" onClick={() => { setNotice('Live chat belum tersedia. Silakan gunakan Email Dukungan.'); window.setTimeout(() => setNotice(''), 3000); }}><MessageSquare size={17} /> Live Chat</button>
+        </div>
+        {notice && <p className="settings-notice" role="status">{notice}</p>}
         <BottomNav />
       </PageShell>
     );
@@ -170,15 +233,27 @@ export default function Settings() {
       <div className="set-section">
         <div className="set-section-title">BANTUAN</div>
         <div className="set-list-card">
-          <div className="set-list-item"><span className="set-list-icon-wrapper bg-blue-light"><HelpCircle size={18} color="#3B82F6" /></span><span className="set-list-content"><span className="set-list-name">Bantuan & FAQ</span></span></div>
-          <a className="set-list-item set-clickable" href="mailto:support@navibiz.id"><span className="set-list-icon-wrapper bg-blue-light"><MessageCircle size={18} color="#3B82F6" /></span><span className="set-list-content"><span className="set-list-name">Hubungi Support</span><span className="set-list-sub">support@navibiz.id</span></span><ChevronRight size={18} color="#9CA3AF" /></a>
+          <button className="set-list-item set-clickable" onClick={() => { setOpenFaq(0); setEditor('help'); }}><span className="set-list-icon-wrapper bg-blue-light"><HelpCircle size={18} color="#3B82F6" /></span><span className="set-list-content"><span className="set-list-name">Bantuan & FAQ</span><span className="set-list-sub">Jawaban untuk pertanyaan seputar NaviBiz</span></span><ChevronRight size={18} color="#9CA3AF" /></button>
           <div className="set-list-item"><span className="set-list-icon-wrapper bg-blue-light"><FileText size={18} color="#3B82F6" /></span><span className="set-list-content"><span className="set-list-name">Syarat & Privasi</span></span></div>
           <div className="set-list-item"><span className="set-list-icon-wrapper bg-gray-light"><Info size={18} color="#6B7280" /></span><span className="set-list-content"><span className="set-list-name">Versi Aplikasi</span><span className="set-list-sub">NaviBiz · Mode penyimpanan lokal</span></span></div>
         </div>
       </div>
 
+      <button type="button" className="set-logout-btn" onClick={() => setConfirmLogout(true)}><LogOut size={18} /> Keluar dari Akun</button>
       {notice && <p className="settings-notice" role="status">{notice}</p>}
       <BottomNav />
+      {confirmLogout && (
+        <div className="settings-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setConfirmLogout(false); }}>
+          <section className="settings-modal logout-dialog" role="alertdialog" aria-modal="true" aria-labelledby="logout-title" aria-describedby="logout-description">
+            <div className="settings-modal-header"><h2 id="logout-title">Keluar dari akun?</h2></div>
+            <p id="logout-description">Kamu perlu masuk kembali untuk menggunakan NaviBiz.</p>
+            <div className="logout-dialog-actions">
+              <button type="button" className="logout-cancel" onClick={() => setConfirmLogout(false)}>Batal</button>
+              <button type="button" className="logout-confirm" onClick={logout}>Keluar</button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
