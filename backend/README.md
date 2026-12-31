@@ -34,7 +34,7 @@ npm install
 npm run start:dev
 ```
 
-Health check: `GET http://localhost:3002/health`.
+Health check: `GET http://localhost:3000/health`.
 
 ## API
 
