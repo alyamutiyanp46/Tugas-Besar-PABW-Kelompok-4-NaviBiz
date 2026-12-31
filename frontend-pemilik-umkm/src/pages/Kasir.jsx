@@ -2,9 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Search, Plus, Check } from 'lucide-react';
 import api, { getImageUrl } from '../services/api.js';
-import { dummyProducts } from '../data/revenueData.js';
-
-const CATEGORIES = ['Semua', 'Makanan', 'Minuman', 'Snack', 'Lainnya'];
 
 // Helper for UI emoji placeholders based on name
 const getEmoji = (name) => {
@@ -26,18 +23,17 @@ export default function Kasir() {
   const [activeCategory, setActiveCategory] = useState('Semua');
   const [showSuccess, setShowSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
-    // For demo purposes, if API returns empty, we'll mock some data to match the screenshot
     api.get('/products')
       .then((r) => {
-        const data = r.data.data || [];
-        setProducts([...data, ...dummyProducts.filter(p => !p.is_raw_material)]);
+        setProducts(r.data?.data || []);
       })
-      .catch(() => {
-        setProducts(dummyProducts.filter(p => !p.is_raw_material));
-      });
+      .catch((err) => { setProducts([]); setLoadError(err.response?.data?.message || 'Produk gagal dimuat dari server.'); });
   }, []);
+
+  const categories = useMemo(() => ['Semua', ...new Set(products.map((product) => product.category_name).filter(Boolean))], [products]);
 
   const filteredProducts = useMemo(() => {
     return products.filter(p => {
@@ -83,21 +79,11 @@ export default function Kasir() {
     setLoading(true);
     
     // Create description from cart items
-    const description = cart.map(item => {
-      const product = products.find(p => p.id === item.product_id);
-      return `${product ? product.product_name : 'Item'} (${item.quantity}x)`;
-    }).join(', ');
-
-    const txPayload = {
-      type: 'income',
-      amount: total,
-      category: 'Penjualan',
-      description: description,
-      transaction_date: new Date().toISOString().split('T')[0]
-    };
-
     try {
-      await api.post('/transactions', txPayload);
+      await api.post('/sales', {
+        payment_method: 'tunai',
+        items: cart.map((item) => ({ product_id: item.product_id, quantity: item.quantity })),
+      });
       setShowSuccess(true);
     } catch (err) {
       alert((err.response?.data?.message) || `Gagal menyimpan: ${err.message || String(err)}`);
@@ -109,6 +95,7 @@ export default function Kasir() {
   const finishTransaction = () => {
     setCart([]);
     setShowSuccess(false);
+    api.get('/products').then((r) => setProducts(r.data?.data || [])).catch(() => {});
   };
 
   return (
@@ -138,7 +125,7 @@ export default function Kasir() {
 
       {/* Categories */}
       <div className="pos-categories">
-        {CATEGORIES.map(cat => (
+        {categories.map(cat => (
           <button
             key={cat}
             className={`pos-cat-pill ${activeCategory === cat ? 'active' : ''}`}
@@ -151,6 +138,9 @@ export default function Kasir() {
 
       {/* Product Grid */}
       <div className="pos-product-grid">
+        {loadError && <div role="alert" style={{ gridColumn: '1 / -1', padding: 20, color: '#B91C1C' }}>{loadError}</div>}
+        {!loadError && products.length === 0 && <div style={{ gridColumn: '1 / -1', padding: 24, textAlign: 'center', color: '#6B7280' }}>Belum ada produk aktif di toko. Tambahkan produk di halaman Stok.</div>}
+        {!loadError && products.length > 0 && filteredProducts.length === 0 && <div style={{ gridColumn: '1 / -1', padding: 24, textAlign: 'center', color: '#6B7280' }}>Tidak ada produk yang cocok.</div>}
         {filteredProducts.map(p => {
           const qty = getQty(p.id);
           return (

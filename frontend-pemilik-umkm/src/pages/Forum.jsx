@@ -4,60 +4,6 @@ import { ArrowLeft, Search, Users, Hash, TrendingUp, CheckCircle, Bookmark, Hear
 import BottomNav from '../components/BottomNav';
 import api from '../services/api';
 
-const initialPosts = [
-  {
-    id: 1,
-    author: 'Bu Sari Dewi',
-    initials: 'SD',
-    color: '#F43F5E',
-    verified: true,
-    shop: 'Warung Bu Sari',
-    category: 'Tips Bisnis',
-    time: '2 jam lalu',
-    content: 'Tips: Jangan lupa foto produk dengan pencahayaan yang baik! Saya meningkatkan penjualan 40% hanya dengan memperbaiki foto produk di WA. Natural light = foto lebih menarik. Coba foto di dekat jendela pagi hari! 📸✨',
-    tags: ['#PhotographyTips', '#UMKM', '#Marketing'],
-    likes: 89,
-    comments: 23,
-    shares: 45,
-    liked: false,
-    saved: false
-  },
-  {
-    id: 2,
-    author: 'Pak Budi Santoso',
-    initials: 'BS',
-    color: '#3B82F6',
-    verified: false,
-    shop: 'Batik Nusantara',
-    category: 'Fashion',
-    time: '5 jam lalu',
-    content: 'Alhamdulillah! Bulan ini omzet batik handmade naik 65% berkat kolaborasi dengan desainer lokal. Kunci sukses: kualitas + storytelling yang kuat. Batik bukan cuma kain, tapi karya seni.',
-    tags: ['#Batik', '#Fashion', '#CollaborationWins'],
-    likes: 120,
-    comments: 34,
-    shares: 67,
-    liked: false,
-    saved: false
-  },
-  {
-    id: 3,
-    author: 'Dewi Rahayu',
-    initials: 'DR',
-    color: '#10B981',
-    verified: false,
-    shop: 'Katering Sehat Dewi',
-    category: 'Kuliner',
-    time: '8 jam lalu',
-    content: 'PERTANYAAN: Ada yang punya tips cara handle komplain makanan terlambat? Kemarin dapat komplain dari pelanggan karena antar lebih dari 30 menit dari janji.',
-    tags: ['#Katering', '#CustomerService', '#Help'],
-    likes: 43,
-    comments: 67,
-    shares: 12,
-    liked: false,
-    saved: false
-  }
-];
-
 export default function Forum() {
   const navigate = useNavigate();
   const [activeCat, setActiveCat] = useState('Semua');
@@ -85,7 +31,7 @@ export default function Forum() {
           time: new Date(p.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }),
           content: p.body,
           image: p.image,
-          tags: p.tags ? p.tags.split(',') : [],
+          tags: Array.isArray(p.tags) ? p.tags : (p.tags ? p.tags.split(',') : []),
           likes: Number(p.likes) || 0,
           comments: 0,
           shares: 0,
@@ -93,11 +39,10 @@ export default function Forum() {
           saved: false
         }));
         
-        // Combine with initialPosts for demo purposes
-        setPosts([...mapped, ...initialPosts]);
+        setPosts(mapped);
       })
-      .catch(err => {
-        setPosts(initialPosts);
+      .catch(() => {
+        setPosts([]);
       });
   };
 
@@ -114,6 +59,7 @@ export default function Forum() {
     const post = posts.find(p => p.id === id);
     if (!post) return;
     
+    const liked = !post.liked;
     const newLikes = post.liked ? post.likes - 1 : post.likes + 1;
     
     // Optimistic UI update
@@ -125,8 +71,11 @@ export default function Forum() {
     }));
 
     // Update in database
-    api.put(`/forum/${id}/like`, { likes: newLikes }).catch(err => {
-      console.error('Failed to update likes', err);
+    api.put(`/forum/${id}/like`, { liked }).then((response) => {
+      const savedLikes = response.data?.data?.likes;
+      if (Number.isFinite(Number(savedLikes))) setPosts((current) => current.map((item) => item.id === id ? { ...item, likes: Number(savedLikes) } : item));
+    }).catch(() => {
+      setPosts((current) => current.map((item) => item.id === id ? { ...item, liked: !liked, likes: post.likes } : item));
     });
   };
 
@@ -173,7 +122,8 @@ export default function Forum() {
       setNewPostImage(null);
       loadPosts();
     } catch (error) {
-      alert('Gagal membuat postingan');
+      const message = error.response?.data?.message;
+      alert(Array.isArray(message) ? message.join(' ') : (message || 'Gagal membuat postingan. Pastikan backend dan migration Forum aktif.'));
     }
   };
 
@@ -217,9 +167,9 @@ export default function Forum() {
       </div>
 
       <div className="forum-stats" style={{ padding: '8px 24px' }}>
-        <div className="forum-stat-item"><Users size={14} color="#3B82F6" /> <strong style={{ color: '#111827' }}>2.847</strong> anggota</div>
-        <div className="forum-stat-item"><Hash size={14} color="#8B5CF6" /> <strong style={{ color: '#111827' }}>6</strong> postingan</div>
-        <div className="forum-stat-item"><TrendingUp size={14} color="#10B981" /> <strong style={{ color: '#111827' }}>+47</strong> hari ini</div>
+        <div className="forum-stat-item"><Users size={14} color="#3B82F6" /> Komunitas UMKM</div>
+        <div className="forum-stat-item"><Hash size={14} color="#8B5CF6" /> <strong style={{ color: '#111827' }}>{posts.length}</strong> postingan</div>
+        <div className="forum-stat-item"><TrendingUp size={14} color="#10B981" /> 6 kategori</div>
       </div>
 
       <div>

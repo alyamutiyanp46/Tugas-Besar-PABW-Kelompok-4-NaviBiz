@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Store, Mail, Lock, Eye, EyeOff } from 'lucide-react';
-import { loginDemoAccount } from '../services/demoAuth.js';
+import api from '../services/api.js';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -22,10 +22,22 @@ export default function Login() {
     setLoading(true);
 
     try {
-      loginDemoAccount(form.email, form.password);
+      const response = await api.post('/auth/login', {
+        email: form.email.trim().toLowerCase(),
+        password: form.password,
+      });
+      const result = response.data?.data || response.data;
+      if (!result?.accessToken || !result?.user) throw new Error('Backend tidak mengembalikan sesi login.');
+      localStorage.setItem('navibiz_token', result.accessToken);
+      localStorage.setItem('navibiz_user', JSON.stringify({
+        ...result.user,
+        full_name: result.user.full_name || result.user.name || '',
+        whatsapp_number: result.user.whatsapp_number || result.user.phone || '',
+      }));
       navigate('/dashboard', { replace: true });
     } catch (err) {
-      setError(err.message || 'Email atau password salah.');
+      const message = err.response?.data?.message;
+      setError(Array.isArray(message) ? message.join(' ') : (message || err.message || 'Login gagal.'));
     } finally {
       setLoading(false);
     }

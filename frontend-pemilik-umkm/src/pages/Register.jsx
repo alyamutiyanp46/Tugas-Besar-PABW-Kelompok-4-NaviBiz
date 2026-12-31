@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, User, Mail, Lock, Eye, EyeOff } from 'lucide-react';
-import { registerDemoAccount } from '../services/demoAuth.js';
+import api from '../services/api.js';
 
 export default function Register() {
   const navigate = useNavigate();
@@ -41,10 +41,28 @@ export default function Register() {
     setErrors({});
     setLoading(true);
     try {
-      registerDemoAccount(form);
+      const response = await api.post('/auth/register', {
+        full_name: form.full_name.trim(),
+        email: form.email.trim().toLowerCase(),
+        whatsapp_number: form.whatsapp_number.trim(),
+        password: form.password,
+        password_confirmation: form.password_confirmation,
+      });
+      const result = response.data?.data || response.data;
+      if (result?.requiresEmailConfirmation || !result?.accessToken) {
+        throw new Error('Supabase meminta konfirmasi email. Untuk uji lokal, matikan Confirm email di Authentication → Sign In / Providers → Email, lalu daftar ulang.');
+      }
+      const user = result.user || {};
+      localStorage.setItem('navibiz_token', result.accessToken);
+      localStorage.setItem('navibiz_user', JSON.stringify({
+        ...user,
+        full_name: user.full_name || user.name || form.full_name.trim(),
+        whatsapp_number: user.whatsapp_number || user.phone || form.whatsapp_number.trim(),
+      }));
       navigate('/setup-store', { replace: true });
     } catch (err) {
-      setErrors({ general: err.message || 'Registrasi gagal.' });
+      const apiMessage = err.response?.data?.message;
+      setErrors({ general: (Array.isArray(apiMessage) ? apiMessage.join(' ') : apiMessage) || err.message || 'Registrasi gagal.' });
     } finally {
       setLoading(false);
     }

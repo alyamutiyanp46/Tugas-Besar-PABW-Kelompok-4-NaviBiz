@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, LogOut, Store } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { ChevronDown } from 'lucide-react';
 import PageShell from '../components/PageShell.jsx';
-import api from '../services/api.js';
+import BottomNav from '../components/BottomNav.jsx';
 
 const CATEGORIES_FALLBACK = [
   { id: 1, name: 'Kuliner & Makan' },
@@ -13,8 +12,7 @@ const CATEGORIES_FALLBACK = [
 ];
 
 export default function Toko() {
-  const navigate = useNavigate();
-  const [categories, setCategories] = useState(CATEGORIES_FALLBACK);
+  const [categories] = useState(CATEGORIES_FALLBACK);
   const [form, setForm] = useState({
     store_name: '',
     address: '',
@@ -30,23 +28,6 @@ export default function Toko() {
     if (Object.keys(localStore).length) {
       setForm((prev) => ({ ...prev, ...localStore }));
     }
-
-    api.get('/store/categories').then((r) => {
-      if (r.data?.data?.length) setCategories(r.data.data);
-    }).catch(() => {});
-
-    api.get('/store').then((r) => {
-      if (r.data?.data) {
-        const s = r.data.data;
-        setForm({
-          store_name: s.store_name || '',
-          address: s.address || '',
-          whatsapp_number: s.whatsapp_number || '',
-          business_category_id: s.business_category_id || '',
-          business_category_other: localStore.business_category_other || s.business_category_other || '',
-        });
-      }
-    }).catch(() => {});
   }, []);
 
   const set = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
@@ -62,28 +43,16 @@ export default function Toko() {
       setup_step: 4,
       setup_status: 'completed',
     };
-    try {
-      const response = await api.put('/store', payload);
-      localStorage.setItem('navibiz_store', JSON.stringify({ ...(response.data?.data || {}), ...payload }));
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
-    } catch (err) {
-      localStorage.setItem('navibiz_store', JSON.stringify(payload));
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const logout = () => {
-    localStorage.removeItem('navibiz_token');
-    localStorage.removeItem('navibiz_user');
-    navigate('/role-selection', { replace: true });
+    const savedStore = { ...JSON.parse(localStorage.getItem('navibiz_store') || '{}'), ...payload };
+    localStorage.setItem('navibiz_store', JSON.stringify(savedStore));
+    setForm((current) => ({ ...current, ...payload }));
+    setSaved(true);
+    setLoading(false);
+    window.setTimeout(() => setSaved(false), 2000);
   };
 
   return (
-    <PageShell title="Profil Toko" subtitle="Pengaturan dan informasi toko" showLogout>
+    <PageShell title="Profil Toko" subtitle="Pengaturan dan informasi toko" showBack showBottomNav={false}>
       <form onSubmit={onSave}>
         <div className="field-group">
           <div>
@@ -160,31 +129,7 @@ export default function Toko() {
           {loading ? 'Menyimpan...' : saved ? '✓ Tersimpan' : 'Simpan Perubahan'}
         </button>
       </form>
-
-      {/* Logout */}
-      <div className="card" style={{ marginTop: 8 }}>
-        <button
-          id="logout-btn"
-          type="button"
-          onClick={logout}
-          style={{
-            width: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            padding: '12px 0',
-            border: 'none',
-            background: 'none',
-            cursor: 'pointer',
-            color: '#EF4444',
-            fontSize: 15,
-            fontWeight: 700,
-            fontFamily: 'inherit',
-          }}
-        >
-          <LogOut size={18} /> Keluar dari Akun
-        </button>
-      </div>
+      <BottomNav />
     </PageShell>
   );
 }

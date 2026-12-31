@@ -7,13 +7,13 @@ export default function RoleSelection() {
   const [selectedRole, setSelectedRole] = useState('pemilik_umkm');
 
   const onContinue = () => {
-    const ts = Date.now();
     if (selectedRole === 'konsumen') {
-      window.location.href = `http://localhost:8080/TUBES_WEBPRO_ALYA_Gabungan/TUBES_WEBPRO_KONSUMEN/#/login`;
+      window.location.href = `${window.location.origin}/konsumen/index.html#/login`;
     } else if (selectedRole === 'investor') {
+      const ts = Date.now();
       window.location.href = `http://localhost:8080/TUBES_WEBPRO_ALYA_Gabungan/TUBESWEBPRO_INVESTOR/frontend/dist/index.html?t=${ts}#/login`;
     } else if (selectedRole === 'calon_pemilik') {
-      window.location.href = `http://localhost:8080/TUBES_WEBPRO_ALYA_Gabungan/TUBES_WEBPRO_ZALFAA/frontend/dist/index.html?t=${ts}#/login`;
+      window.location.href = `${window.location.origin}/calon-pemilik/index.html#/login`;
     } else {
       navigate('/login');
     }

@@ -2,12 +2,17 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Plus, Download, ArrowUp, TrendingUp, TrendingDown, X, Trash2, RefreshCw } from 'lucide-react';
 import BottomNav from '../components/BottomNav';
 import api from '../services/api.js';
-import { weeklyData, dailyData, monthlyData, getMaxValue, formatRupiah, fallbackTotals, dummyTransactions } from '../data/revenueData.js';
-
-// ── Fallback static data ──────────────────────────────────────
-const FALLBACK = { Harian: dailyData, Mingguan: weeklyData, Bulanan: monthlyData };
 
 const PERIOD_MAP = { Harian: 'daily', Mingguan: 'weekly', Bulanan: 'monthly' };
+const formatRupiah = (value) => `Rp ${Number(value || 0).toLocaleString('id-ID')}`;
+const zeroTotals = { total_income: 0, total_expense: 0, total_profit: 0 };
+const todayJakarta = () => {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
+};
 
 // ── Kategori options ──────────────────────────────────────────
 const CATEGORIES_IN  = ['Penjualan', 'Jasa', 'Komisi', 'Lainnya'];
@@ -19,54 +24,35 @@ export default function Sales() {
   const [modalType, setModalType]   = useState('in');
   const [kategori, setKategori]     = useState('Penjualan');
   const [amount, setAmount]         = useState('');
-  const [tanggal, setTanggal]       = useState(new Date().toISOString().split('T')[0]);
+  const [tanggal, setTanggal]       = useState(todayJakarta());
   const [keterangan, setKeterangan] = useState('');
   const [saving, setSaving]         = useState(false);
 
   const [transactions, setTransactions]   = useState([]);
-  const [chartData, setChartData]         = useState(weeklyData);
-  const [totals, setTotals]               = useState(fallbackTotals['Mingguan']);
+  const [chartData, setChartData]         = useState([]);
+  const [totals, setTotals]               = useState(zeroTotals);
   const [loading, setLoading]             = useState(false);
-  const [apiAvail, setApiAvail]           = useState(true);
+  const [loadError, setLoadError]         = useState('');
 
   // ── Fetch chart + totals ──────────────────────────────────
   const fetchChart = useCallback(async (seg) => {
     setLoading(true);
+    setLoadError('');
     try {
       const period = PERIOD_MAP[seg];
       const res = await api.get(`/transactions/chart?period=${period}`);
-      const apiTotals = res.data?.data?.totals;
-      const apiChart  = res.data?.data?.chart;
-
-      if (apiTotals) {
-        // Merge real and dummy data
-        const mergedTotals = {
-          total_income: apiTotals.total_income + fallbackTotals[seg].total_income,
-          total_expense: apiTotals.total_expense + fallbackTotals[seg].total_expense,
-          total_profit: apiTotals.total_profit + fallbackTotals[seg].total_profit,
-        };
-
-        let mergedChart = FALLBACK[seg].map((fb, i) => {
-           const real = apiChart && apiChart[i] ? apiChart[i] : { pendapatan: 0, pengeluaran: 0 };
-           return {
-             ...fb,
-             pendapatan: fb.pendapatan + real.pendapatan,
-             pengeluaran: fb.pengeluaran + real.pengeluaran
-           };
-        });
-
-        setChartData(mergedChart);
-        setTotals(mergedTotals);
-        setApiAvail(true);
-      } else {
-        // No real data yet — use static fallback
-        setChartData(FALLBACK[seg]);
-        setTotals(fallbackTotals[seg]);
-      }
-    } catch {
-      setApiAvail(false);
-      setChartData(FALLBACK[seg]);
-      setTotals(fallbackTotals[seg]);
+      const result = res.data?.data || {};
+      setChartData(Array.isArray(result.chart) ? result.chart.map((row) => ({
+        ...row,
+        short: seg === 'Bulanan'
+          ? new Date(2000, Number(row.label) - 1, 1).toLocaleDateString('id-ID', { month: 'short' })
+          : seg === 'Harian' ? row.label : new Date(`${row.label}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'short' }),
+      })) : []);
+      setTotals(result.totals || zeroTotals);
+    } catch (error) {
+      setChartData([]);
+      setTotals(zeroTotals);
+      setLoadError(error.response?.data?.message || 'Laporan gagal dimuat dari backend.');
     } finally {
       setLoading(false);
     }
@@ -76,10 +62,10 @@ export default function Sales() {
   const fetchList = useCallback(async () => {
     try {
       const res = await api.get('/transactions');
-      const realData = res.data?.data || [];
-      setTransactions([...realData, ...dummyTransactions]);
-    } catch {
-      setTransactions(dummyTransactions);
+      setTransactions(res.data?.data || []);
+    } catch (error) {
+      setTransactions([]);
+      setLoadError(error.response?.data?.message || 'Riwayat transaksi gagal dimuat dari backend.');
     }
   }, []);
 
@@ -88,11 +74,18 @@ export default function Sales() {
     fetchList();
   }, [segment, fetchChart, fetchList]);
 
+  useEffect(() => {
+    const refresh = () => { fetchChart(segment); fetchList(); };
+    const timer = window.setInterval(refresh, 30000);
+    window.addEventListener('focus', refresh);
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', refresh); };
+  }, [segment, fetchChart, fetchList]);
+
   // ── Modal helpers ─────────────────────────────────────────
   const openModal = () => {
     setAmount('');
     setKategori('Penjualan');
-    setTanggal(new Date().toISOString().split('T')[0]);
+    setTanggal(todayJakarta());
     setKeterangan('');
     setModalType('in');
     setShowModal(true);
@@ -101,6 +94,7 @@ export default function Sales() {
   // ── Save transaction ──────────────────────────────────────
   const handleSave = async () => {
     if (!amount || parseFloat(amount) <= 0) return alert('Jumlah harus lebih dari 0.');
+    if (tanggal > todayJakarta()) return alert('Tanggal transaksi tidak boleh lebih dari hari ini.');
     setSaving(true);
     try {
       await api.post('/transactions', {
@@ -132,7 +126,7 @@ export default function Sales() {
 
   // ── Chart SVG helpers ─────────────────────────────────────
   const W = 300, H = 120, PAD_TOP = 10;
-  const maxVal = getMaxValue(chartData);
+  const maxVal = Math.max(1, ...chartData.flatMap((row) => [Number(row.pendapatan) || 0, Number(row.pengeluaran) || 0]));
 
   const buildPoints = (key) => chartData.map((d, i) => ({
     x: (i / Math.max(chartData.length - 1, 1)) * W,
@@ -175,17 +169,17 @@ export default function Sales() {
         <div className="lap-summary-card">
           <div className="lap-sum-title">Pendapatan</div>
           <div className="lap-sum-amount" style={{ color: '#10B981' }}>{formatRupiah(totals.total_income)}</div>
-          <div className="lap-sum-trend green"><ArrowUp size={12} /> 12%</div>
+          <div className="lap-sum-trend green">Dari transaksi tersimpan</div>
         </div>
         <div className="lap-summary-card">
           <div className="lap-sum-title">Pengeluaran</div>
           <div className="lap-sum-amount" style={{ color: '#EF4444' }}>{formatRupiah(totals.total_expense)}</div>
-          <div className="lap-sum-trend red"><ArrowUp size={12} /> 5%</div>
+          <div className="lap-sum-trend red">Dari transaksi tersimpan</div>
         </div>
         <div className="lap-summary-card">
           <div className="lap-sum-title">Laba Bersih</div>
           <div className="lap-sum-amount" style={{ color: '#2563EB' }}>{formatRupiah(totals.total_profit)}</div>
-          <div className="lap-sum-trend green"><ArrowUp size={12} /> 18%</div>
+          <div className="lap-sum-trend green">Pendapatan dikurangi pengeluaran</div>
         </div>
       </div>
 
@@ -199,6 +193,7 @@ export default function Sales() {
           <div className="lap-pill">{segment}</div>
         </div>
 
+        {loadError && <div role="alert" style={{ color: '#B91C1C', fontSize: 13, padding: '8px 0' }}>{loadError}</div>}
         <div style={{ position: 'relative', margin: '20px 0 30px', overflow: 'visible' }}>
           <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 160, overflow: 'visible', display: 'block' }} preserveAspectRatio="none">
             <defs>
@@ -243,7 +238,7 @@ export default function Sales() {
       {/* ── Transaction list ── */}
       <div className="lap-card" style={{ marginBottom: 100 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
-          <div className="lap-card-title">Transaksi Manual</div>
+            <div className="lap-card-title">Transaksi</div>
           <div style={{ fontSize: 12, color: '#9CA3AF' }}>{transactions.length} entri</div>
         </div>
 
@@ -297,8 +292,8 @@ export default function Sales() {
 
       {/* ── Modal ── */}
       {showModal && (
-        <div className="sheet-overlay" onClick={() => setShowModal(false)} style={{ alignItems: 'flex-end', zIndex: 100 }}>
-          <div className="stok-bottom-sheet" style={{ maxHeight: '90vh', padding: 24, paddingBottom: 48 }} onClick={e => e.stopPropagation()}>
+        <div className="sheet-overlay" onClick={() => setShowModal(false)} style={{ position: 'fixed', inset: 0, alignItems: 'flex-end', zIndex: 100, overflow: 'hidden' }}>
+          <div className="stok-bottom-sheet" style={{ width: 'min(100vw, 390px)', left: '50%', right: 'auto', transform: 'translateX(-50%)', height: '90dvh', maxHeight: '90dvh', padding: 24, paddingBottom: 'calc(32px + env(safe-area-inset-bottom))', overflowY: 'auto', overscrollBehavior: 'contain' }} onClick={e => e.stopPropagation()}>
             <div style={{ width: 40, height: 4, background: '#E5E7EB', borderRadius: 2, margin: '0 auto 20px' }}></div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
@@ -357,6 +352,7 @@ export default function Sales() {
               type="date"
               className="stok-input"
               style={{ marginBottom: 20 }}
+              max={todayJakarta()}
               value={tanggal}
               onChange={e => setTanggal(e.target.value)}
             />

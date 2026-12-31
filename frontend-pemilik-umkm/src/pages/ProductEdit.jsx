@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Edit3 } from 'lucide-react';
 import api from '../services/api.js';
-import { dummyProducts } from '../data/revenueData.js';
 
 export default function ProductEdit() {
   const navigate = useNavigate();
@@ -11,25 +10,6 @@ export default function ProductEdit() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (id && String(id).startsWith('mock-')) {
-      const p = dummyProducts.find(item => item.id === id);
-      if (p) {
-        setData({
-          id: p.id,
-          name: p.product_name,
-          price: Number(p.price),
-          cost: 0,
-          stock: Number(p.stock),
-          category: 'Lainnya',
-          icon: p.icon || '📦',
-          image_path: p.image_path || '',
-          desc: ''
-        });
-        setLoading(false);
-        return;
-      }
-    }
-
     api.get(`/products/${id}`)
       .then(res => {
         const p = res.data.data;
@@ -153,10 +133,6 @@ export default function ProductEdit() {
       <div style={{ position: 'fixed', bottom: 0, left: 'max(0px, calc(50vw - 195px))', width: 'min(100vw, 390px)', background: 'white', padding: '16px 24px', borderTop: '1px solid #E5E7EB', zIndex: 50, display: 'flex', gap: '16px' }}>
         <button className="wa-btn-outline" style={{ flex: 1 }} onClick={() => navigate(`/product/${id}`)}>Batal</button>
         <button className="wa-btn-solid-blue" style={{ flex: 2 }} onClick={async () => {
-          if (id && String(id).startsWith('mock-')) {
-            alert('Produk contoh tidak dapat disimpan. Tambahkan produk asli terlebih dahulu.');
-            return;
-          }
           try {
             const formData = new FormData();
             formData.append('product_name', data.name);

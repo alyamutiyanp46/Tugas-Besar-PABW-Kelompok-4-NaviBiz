@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form';
 import { Plus, Package, Pencil, Trash2, X } from 'lucide-react';
 import PageShell from '../components/PageShell.jsx';
 import api, { getImageUrl } from '../services/api.js';
-import { dummyProducts } from '../data/revenueData.js';
 
 // Helper for UI emoji placeholders based on name
 const getEmoji = (name) => {
@@ -26,15 +25,9 @@ export default function Products() {
   const [editing, setEditing] = useState(null);
   const { register, handleSubmit, reset, formState: { errors } } = useForm({ defaultValues: EMPTY });
 
-  const load = () =>
-    api.get('/products')
-      .then((r) => {
-        const realData = r.data.data || [];
-        setProducts([...realData, ...dummyProducts.filter(p => !p.is_raw_material)]);
-      })
-      .catch(() => {
-        setProducts(dummyProducts.filter(p => !p.is_raw_material));
-      });
+  const load = () => api.get('/products')
+    .then((r) => setProducts(r.data?.data || []))
+    .catch((err) => { setProducts([]); alert(err.response?.data?.message || 'Produk gagal dimuat dari backend.'); });
 
   useEffect(() => { load(); }, []);
 

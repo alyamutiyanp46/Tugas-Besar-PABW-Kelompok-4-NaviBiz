@@ -1,39 +1,29 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, AlertTriangle, Package, Minus, Plus } from 'lucide-react';
-import api from '../services/api.js';
-import { dummyProducts } from '../data/revenueData.js';
+import api, { getImageUrl } from '../services/api.js';
 
 export default function StokKritis() {
   const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [selectedItem, setSelectedItem] = useState(null);
   const [restockAmount, setRestockAmount] = useState(20);
-  const [supplier, setSupplier] = useState('Supplier Tetap A');
+  const [supplier, setSupplier] = useState('');
   const [unitPrice, setUnitPrice] = useState('');
   const [note, setNote] = useState('');
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
   const loadData = () => {
+    setLoadError('');
     api.get('/products')
-      .then(res => {
-        const realData = res.data?.data || [];
-        setProducts([...realData, ...dummyProducts]);
-      })
-      .catch(() => {
-        setProducts(dummyProducts);
-      });
+      .then(res => setProducts(res.data?.data || []))
+      .catch(err => { setProducts([]); setLoadError(err.response?.data?.message || 'Stok gagal dimuat dari server.'); });
   };
 
   useEffect(() => {
     loadData();
   }, []);
-
-  const getImageUrl = (path) => {
-    if (!path) return '';
-    if (path.startsWith('http')) return path;
-    return `http://localhost:8080/TUBES_WEBPRO_ALYA_Gabungan/application/uploads/${path}`;
-  };
 
   const kritisProducts = useMemo(() => {
     return products.filter(p => Number(p.stock) <= 15).map(p => ({
@@ -43,14 +33,14 @@ export default function StokKritis() {
       rec: Number(p.stock) <= 5 ? 20 : 10,
       icon: p.icon || '📦',
       image_path: p.image_path,
-      time: 'Hari ini'
+      time: p.created_at ? new Date(p.created_at).toLocaleDateString('id-ID') : ''
     }));
   }, [products]);
 
   const openSheet = (item) => {
     setSelectedItem(item);
     setRestockAmount(item.rec);
-    setSupplier('Supplier Tetap A');
+    setSupplier('');
     setUnitPrice(item.cost || '');
     setNote('');
   };
@@ -67,43 +57,32 @@ export default function StokKritis() {
       const newStock = selectedItem.sisa + restockAmount;
       const newCost = unitPrice ? Number(unitPrice) : selectedItem.cost;
       
-      let isMock = String(selectedItem.id).startsWith('mock-');
-      
-      if (isMock) {
-        const idx = dummyProducts.findIndex(p => p.id === selectedItem.id);
-        if (idx >= 0) {
-          dummyProducts[idx].stock = newStock;
-        }
-      } else {
-        await api.put(`/products/${selectedItem.id}`, {
-          product_name: selectedItem.name,
-          price: selectedItem.price,
-          stock: newStock,
-          cost: newCost,
-          category_name: selectedItem.category_name,
-          icon: selectedItem.icon,
-          description: selectedItem.description
-        });
-      }
+      await api.put(`/products/${selectedItem.id}`, {
+        product_name: selectedItem.name,
+        price: selectedItem.price,
+        stock: newStock,
+        cost: newCost,
+        category_name: selectedItem.category_name,
+        icon: selectedItem.icon,
+        description: selectedItem.description
+      });
 
       // 2. Create expense transaction if there is a price
       if (unitPrice && Number(unitPrice) > 0) {
         const totalExpense = restockAmount * Number(unitPrice);
-        if (!isMock) {
-          await api.post('/transactions', {
-            type: 'expense',
-            amount: totalExpense,
-            category: 'Restock',
-            description: `Restock ${selectedItem.name} (${restockAmount}x) dari ${supplier}${note ? ` - ${note}` : ''}`,
-            transaction_date: new Date().toISOString().split('T')[0]
-          });
-        }
+        await api.post('/transactions', {
+          type: 'expense',
+          amount: totalExpense,
+          category: 'Restock',
+          description: `Restock ${selectedItem.name} (${restockAmount}x)${supplier ? ` dari ${supplier}` : ''}${note ? ` - ${note}` : ''}`,
+          transaction_date: new Date().toISOString().split('T')[0]
+        });
       }
 
       setSelectedItem(null);
       loadData();
     } catch (err) {
-      alert('Gagal melakukan restock');
+      alert(err.response?.data?.message || 'Gagal melakukan restock.');
     } finally {
       setLoading(false);
     }
@@ -136,7 +115,7 @@ export default function StokKritis() {
 
       {kritisProducts.length === 0 && (
         <div style={{ padding: 24, textAlign: 'center', color: '#6B7280' }}>
-          Semua stok dalam keadaan aman!
+          {loadError || 'Tidak ada produk yang perlu direstock.'}
         </div>
       )}
 
@@ -152,7 +131,7 @@ export default function StokKritis() {
             </div>
             <div>
               <div className="sk-card-name">{item.name}</div>
-              <div className="sk-card-time">Digunakan {item.time}</div>
+              {item.time && <div className="sk-card-time">Ditambahkan {item.time}</div>}
               <div className="sk-card-stats">
                 <span>Sisa: {item.sisa}</span>
                 <span>Rekomendasi: +{item.rec}</span>
@@ -203,16 +182,8 @@ export default function StokKritis() {
               </div>
               <div className="sk-counter-rec">Rekomendasi: {selectedItem.rec} unit</div>
 
-              <div className="stok-form-label">Supplier <span>*</span></div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '20px' }}>
-                {['Supplier Tetap A', 'Supplier B (Grosir)', 'Pasar Tradisional', 'Online (Tokopedia)', 'Lainnya'].map(sup => (
-                  <div 
-                    key={sup} 
-                    className={`stok-category-pill ${supplier === sup ? 'active' : ''}`}
-                    onClick={() => setSupplier(sup)}
-                  >{sup}</div>
-                ))}
-              </div>
+              <label className="stok-form-label" htmlFor="restock-supplier">Supplier (opsional)</label>
+              <input id="restock-supplier" type="text" className="stok-input" placeholder="Nama pemasok" value={supplier} onChange={(e) => setSupplier(e.target.value)} />
 
               <label className="stok-form-label">Harga Beli per Unit (opsional)</label>
               <div className="stok-search-input-wrapper" style={{ marginBottom: 20 }}>

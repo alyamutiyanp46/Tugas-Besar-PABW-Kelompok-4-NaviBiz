@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Store, LogOut } from 'lucide-react';
+import { ArrowLeft, Store } from 'lucide-react';
 import BottomNavigation from './BottomNavigation.jsx';
 
 export default function PageShell({
@@ -8,16 +8,10 @@ export default function PageShell({
   subtitle,
   children,
   showBack = false,
-  showLogout = false,
+  onBack,
   showBottomNav = true,
 }) {
   const navigate = useNavigate();
-
-  const logout = () => {
-    localStorage.removeItem('navibiz_token');
-    localStorage.removeItem('navibiz_user');
-    navigate('/login', { replace: true });
-  };
 
   return (
     <div className="phone-shell">
@@ -27,7 +21,7 @@ export default function PageShell({
           {showBack ? (
             <button
               className="header-icon-btn"
-              onClick={() => navigate(-1)}
+              onClick={() => (onBack ? onBack() : navigate(-1))}
               aria-label="Kembali"
             >
               <ArrowLeft size={20} />
@@ -43,15 +37,6 @@ export default function PageShell({
           </div>
         </div>
 
-        {showLogout && (
-          <button
-            className="header-icon-btn"
-            onClick={logout}
-            aria-label="Keluar"
-          >
-            <LogOut size={18} />
-          </button>
-        )}
       </header>
 
       {/* Content */}

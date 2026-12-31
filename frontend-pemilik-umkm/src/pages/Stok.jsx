@@ -3,7 +3,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Search, Plus, X, AlertTriangle } from 'lucide-react';
 import BottomNav from '../components/BottomNav';
 import api, { getImageUrl } from '../services/api.js';
-import { dummyProducts } from '../data/revenueData.js';
 
 // Helper for UI emoji placeholders based on name
 const getEmoji = (name) => {
@@ -23,6 +22,9 @@ export default function Stok() {
   const location = useLocation();
   const [filter, setFilter] = useState('Semua');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [newProduct, setNewProduct] = useState({ name: '', icon: '🥛', category: 'Minuman', price: '', cost: '', stock: '', sku: '' });
 
   const [products, setProducts] = useState([]);
@@ -34,34 +36,25 @@ export default function Stok() {
       window.history.replaceState({}, document.title);
     }
     
+    setLoading(true);
+    setLoadError('');
     api.get('/products')
       .then((res) => {
-        const realData = res.data?.data || [];
-        const combined = [...realData, ...dummyProducts];
-        
-        const mapped = combined.map(p => {
+        const mapped = (res.data?.data || []).map(p => {
           let status = 'Aman';
-          if (p.stock <= 5) status = 'Kritis';
-          else if (p.stock <= 15) status = 'Menipis';
+          if (Number(p.stock) <= 5) status = 'Kritis';
+          else if (Number(p.stock) <= 15) status = 'Menipis';
           return { ...p, status };
         });
         setProducts(mapped);
       })
-      .catch(() => {
-        const mapped = dummyProducts.map(p => {
-          let status = 'Aman';
-          if (p.stock <= 5) status = 'Kritis';
-          else if (p.stock <= 15) status = 'Menipis';
-          return { ...p, status };
-        });
-        setProducts(mapped);
-      });
+      .catch((error) => { setProducts([]); setLoadError(error.response?.data?.message || 'Produk gagal dimuat dari server.'); })
+      .finally(() => setLoading(false));
   }, [location]);
 
-  const filteredProducts = products.filter(p => {
-    if (filter === 'Semua') return true;
-    return p.status === filter;
-  });
+  const filteredProducts = products.filter(p => (filter === 'Semua' || p.status === filter)
+    && String(p.product_name || '').toLowerCase().includes(search.toLowerCase()));
+  const lowStockCount = products.filter(p => Number(p.stock) <= 15).length;
 
   const getStatusColor = (status) => {
     if (status === 'Aman') return 'green';
@@ -74,18 +67,18 @@ export default function Stok() {
       <div className="stok-header">
         <div>
           <div className="stok-header-title">Produk & Stok</div>
-          <div className="stok-header-sub">{products.length} produk · {products.filter(p => p.status === 'Kritis' || p.status === 'Menipis').length} perlu restock</div>
+          <div className="stok-header-sub">{products.length} produk · {lowStockCount} perlu restock</div>
         </div>
         <div className="stok-alert-icon">
           <AlertTriangle size={24} />
-          <div className="stok-alert-badge">5</div>
+          {lowStockCount > 0 && <div className="stok-alert-badge">{lowStockCount}</div>}
         </div>
       </div>
 
       <div className="stok-search-box">
         <div className="stok-search-input-wrapper">
           <Search size={20} className="stok-search-icon" />
-          <input type="text" className="stok-search-input" placeholder="Cari produk..." />
+          <input type="text" className="stok-search-input" placeholder="Cari produk..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
       </div>
 
@@ -112,6 +105,9 @@ export default function Stok() {
       </div>
 
       <div style={{ padding: '0 24px' }}>
+        {loadError && <div role="alert" style={{ padding: 16, color: '#B91C1C' }}>{loadError}</div>}
+        {loading && <div style={{ padding: 24, textAlign: 'center', color: '#6B7280' }}>Memuat produk...</div>}
+        {!loading && !loadError && filteredProducts.length === 0 && <div style={{ padding: 24, textAlign: 'center', color: '#6B7280' }}>{products.length ? 'Produk tidak ditemukan.' : 'Belum ada produk di toko ini. Tambahkan produk untuk mulai mengelola stok.'}</div>}
         {filteredProducts.map(item => (
           <div className="stok-card" key={item.id} onClick={() => navigate(`/product/${item.id}`)}>
             <div className="stok-card-left">

@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8080/TUBES_WEBPRO_ALYA_Gabungan/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:3002/api',
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -10,6 +10,13 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
+  // Let the browser attach the multipart boundary for FormData uploads.
+  // Keeping the instance-wide JSON content type here serializes the form and
+  // causes product images to be omitted while the other fields still save.
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+    delete config.headers['Content-Type'];
+    delete config.headers['content-type'];
+  }
   const token = localStorage.getItem('navibiz_token');
   if (token) {
     config.headers['Authorization'] = `Bearer ${token}`;

@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Edit2, Package, Trash2 } from 'lucide-react';
-import api from '../services/api.js';
-import { dummyProducts } from '../data/revenueData.js';
+import api, { getImageUrl } from '../services/api.js';
 
 export default function ProductDetail() {
   const navigate = useNavigate();
@@ -12,31 +11,6 @@ export default function ProductDetail() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   useEffect(() => {
-    if (id && String(id).startsWith('mock-')) {
-      const p = dummyProducts.find(item => item.id === id);
-      if (p) {
-        setData({
-          id: p.id,
-          name: p.product_name,
-          price: Number(p.price),
-          cost: 0,
-          stock: Number(p.stock),
-          category: 'Lainnya',
-          status: p.stock <= 5 ? 'Kritis' : (p.stock <= 15 ? 'Menipis' : 'Aman'),
-          icon: p.icon || '📦',
-          image_path: p.image_path,
-          sold: 0,
-          revenue: '0',
-          rating: 0,
-          reviews: 0,
-          desc: '-',
-          sku: p.id
-        });
-        setLoading(false);
-        return;
-      }
-    }
-
     api.get(`/products/${id}`)
       .then(res => {
         const p = res.data.data;
@@ -65,12 +39,6 @@ export default function ProductDetail() {
       });
   }, [id, navigate]);
 
-  const getImageUrl = (path) => {
-    if (!path) return '';
-    if (path.startsWith('http')) return path;
-    return `http://localhost:8080/TUBES_WEBPRO_ALYA_Gabungan/application/uploads/${path}`;
-  };
-
   if (loading || !data) return <div style={{ padding: 24 }}>Memuat...</div>;
 
   const marginVal = data.price - data.cost;
@@ -92,7 +60,7 @@ export default function ProductDetail() {
 
       <div className="pd-hero" style={{ height: '220px', borderRadius: '0 0 32px 32px', overflow: 'hidden', padding: 0 }}>
         {data.image_path ? (
-          <img src={getImageUrl(data.image_path)} alt={data.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          <img src={getImageUrl(data.image_path)} alt={data.name} onError={(event) => { event.currentTarget.style.display = 'none'; }} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         ) : (
           <div className="pd-hero-img" style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{data.icon}</div>
         )}

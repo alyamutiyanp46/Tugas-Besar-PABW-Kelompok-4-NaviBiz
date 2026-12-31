@@ -3,19 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { Store, ChevronDown, PackageOpen, ArrowLeft } from 'lucide-react';
 import api from '../services/api.js';
 
-const CATEGORIES_FALLBACK = [
-  { id: 1, name: 'Kuliner & Makan' },
-  { id: 2, name: 'Fashion & Pakaian' },
-  { id: 3, name: 'Sembako & Kebutuhan' },
-  { id: 4, name: 'Elektronik' },
-  { id: 5, name: 'Lainnya' },
-];
-
 export default function SetupStore() {
   const navigate = useNavigate();
 
   const [step, setStep] = useState(1);
-  const [categories, setCategories] = useState(CATEGORIES_FALLBACK);
+  const [categories, setCategories] = useState([]);
   const [form, setForm] = useState({
     store_name: '',
     address: '',
@@ -29,6 +21,7 @@ export default function SetupStore() {
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [categoryError, setCategoryError] = useState('');
   const [errors, setErrors] = useState({});
   const selectedCategory = categories.find((category) => String(category.id) === String(form.business_category_id));
   const isOtherCategory = selectedCategory?.name?.trim().toLowerCase() === 'lainnya';
@@ -36,7 +29,7 @@ export default function SetupStore() {
   useEffect(() => {
     api.get('/store/categories')
       .then((res) => { if (res.data?.data?.length) setCategories(res.data.data); })
-      .catch(() => {});
+      .catch((error) => setCategoryError(error.response?.data?.message || 'Kategori usaha gagal dimuat dari server. Pastikan backend aktif.'));
   }, []);
 
   const set = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
@@ -60,24 +53,28 @@ export default function SetupStore() {
     if (!form.product_stock.trim()) errs.product_stock = 'Wajib diisi';
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setErrors({});
-    await saveStore(() => navigate('/dashboard', { replace: true }));
+    const saved = await saveStore();
+    if (saved) navigate('/dashboard', { replace: true });
   };
 
   const skipStep2 = async () => {
     setErrors({});
-    await saveStore(() => navigate('/dashboard', { replace: true }));
+    const saved = await saveStore();
+    if (saved) navigate('/dashboard', { replace: true });
   };
 
-  // ── Helper: simpan toko ke DB & localStorage ────────────────────────────
-  const saveStore = async (andThen) => {
+  // Save the store first, then its initial product. Stay on this form if either
+  // request fails so a product is never silently skipped.
+  const saveStore = async () => {
     setLoading(true);
+    setErrors({});
     const storePayload = {
       store_name: form.store_name,
       address: form.address,
       whatsapp_number: form.whatsapp_number,
       business_category_id: form.business_category_id,
       setup_step: 2,
-      setup_status: 'done',
+      setup_status: 'draft',
       business_category_other: isOtherCategory ? form.business_category_other.trim() : '',
     };
     try {
@@ -87,21 +84,29 @@ export default function SetupStore() {
 
       // Save product if filled
       if (form.product_name) {
-        const formData = new FormData();
-        formData.append('product_name', form.product_name);
-        formData.append('price', form.product_price || '0');
-        formData.append('stock', form.product_stock || '0');
+        const productPayload = {
+          product_name: form.product_name.trim(),
+          price: Number(form.product_price || 0),
+          stock: Number(form.product_stock || 0),
+          category_name: isOtherCategory ? form.business_category_other.trim() : (selectedCategory?.name || ''),
+        };
         if (imageFile) {
+          const formData = new FormData();
+          Object.entries(productPayload).forEach(([key, value]) => formData.append(key, String(value)));
           formData.append('image', imageFile);
+          await api.post('/products', formData);
+        } else {
+          await api.post('/products', productPayload);
         }
-        await api.post('/products', formData);
       }
+      await api.post('/store', { ...storePayload, setup_status: 'done' });
+      return true;
     } catch (e) {
-      // Jika API gagal, simpan minimal ke localStorage saja
-      localStorage.setItem('navibiz_store', JSON.stringify(storePayload));
       console.error(e);
+      const message = e.response?.data?.message;
+      setErrors({ general: (Array.isArray(message) ? message.join(' ') : message) || 'Data toko/produk gagal disimpan. Periksa koneksi backend lalu coba lagi.' });
+      return false;
     } finally {
-      andThen();
       setLoading(false);
     }
   };
@@ -146,6 +151,7 @@ export default function SetupStore() {
       <div className="setup-body">
         {step === 1 && (
           <form onSubmit={(e) => { e.preventDefault(); onNextStep1(); }}>
+            {categoryError && <div className="weak-text" role="alert">{categoryError}</div>}
             <div className="input-group-new">
               <label className="label-new">Nama Toko</label>
               <input
@@ -199,7 +205,7 @@ export default function SetupStore() {
                   }}
                   style={{ borderColor: errors.business_category_id ? '#EF4444' : '#E5E7EB' }}
                 >
-                  <option value="" disabled>Pilih Kategori</option>
+                  <option value="" disabled>{categories.length ? 'Pilih Kategori' : 'Memuat kategori...'}</option>
                   {categories.map((cat) => (
                     <option key={cat.id} value={cat.id}>{cat.name}</option>
                   ))}
@@ -226,7 +232,8 @@ export default function SetupStore() {
             )}
 
             <div style={{ marginTop: '32px' }}>
-              <button className="btn-primary-full" type="submit">Lanjutkan</button>
+              {errors.general && <div className="weak-text" role="alert">{errors.general}</div>}
+              <button className="btn-primary-full" type="submit" disabled={loading || !categories.length}>{loading ? 'Menyimpan...' : 'Lanjutkan'}</button>
             </div>
           </form>
         )}
@@ -301,8 +308,9 @@ export default function SetupStore() {
             </div>
 
             <div style={{ marginTop: '32px' }}>
-              <button className="btn-primary-full" type="submit">Lanjutkan</button>
-              <button className="skip-btn" type="button" onClick={skipStep2}>Lewati untuk sekarang</button>
+              {errors.general && <div className="weak-text" role="alert">{errors.general}</div>}
+              <button className="btn-primary-full" type="submit" disabled={loading}>{loading ? 'Menyimpan...' : 'Lanjutkan'}</button>
+              <button className="skip-btn" type="button" onClick={skipStep2} disabled={loading}>{loading ? 'Menyimpan...' : 'Lewati untuk sekarang'}</button>
             </div>
           </form>
         )}
