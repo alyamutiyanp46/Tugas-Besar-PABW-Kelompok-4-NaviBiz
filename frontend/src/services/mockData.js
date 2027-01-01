@@ -770,6 +770,14 @@ export const FAQ_ITEMS = [
     a: 'Sangat disarankan! NIB gratis di OSS dan memudahkan akses program bantuan pemerintah serta pembiayaan bank.',
   },
   {
+    q: 'Bagaimana cara mengubah rencana di Business Plan?',
+    a: 'Buka menu Business Plan lalu klik tombol Ubah untuk menyesuaikan nama usaha, modal, saluran jual, jam operasional, dan estimasi untung secara manual.',
+  },
+  {
+    q: 'Apakah lokasi dari Peta Peluang bisa disimpan?',
+    a: 'Bisa! Kamu dapat menekan Simpan Lokasi untuk menampungnya di daftar Tersimpan, atau Pilih ke B-Plan agar langsung masuk ke Business Plan.',
+  },
+  {
     q: 'Kapan saya bisa upgrade ke Pemilik UMKM?',
     a: 'Kamu bisa upgrade kapan saja dari halaman Profil atau setelah menyelesaikan seluruh 5 tahap Roadmap.',
   },
