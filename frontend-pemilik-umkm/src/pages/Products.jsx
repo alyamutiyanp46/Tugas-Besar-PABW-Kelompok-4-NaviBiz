@@ -17,7 +17,7 @@ const getEmoji = (name) => {
   return '📦';
 };
 
-const EMPTY = { product_name: '', price: '', stock: '', image_path: '' };
+const EMPTY = { product_name: '', price: '', stock: '', description: '', image_path: '' };
 
 export default function Products() {
   const [products, setProducts] = useState([]);
@@ -39,7 +39,7 @@ export default function Products() {
 
   const openEdit = (p) => {
     setEditing(p);
-    reset({ product_name: p.product_name, price: p.price, stock: p.stock, image_path: p.image_path || '' });
+    reset({ product_name: p.product_name, price: p.price, stock: p.stock, description: p.description || '', image_path: p.image_path || '' });
     setShowModal(true);
   };
 
@@ -161,6 +161,16 @@ export default function Products() {
                       {...register('stock', { required: true })}
                     />
                   </div>
+                </div>
+                <div>
+                  <label className="field-label" htmlFor="product-description">Deskripsi Produk <span style={{ color: '#9CA3AF', fontWeight: 400 }}>(opsional)</span></label>
+                  <textarea
+                    id="product-description"
+                    className="field-input"
+                    rows={4}
+                    placeholder="Tulis deskripsi produk, misalnya bahan, ukuran, atau keunggulan."
+                    {...register('description')}
+                  />
                 </div>
                 <div>
                   <label className="field-label">URL Foto Produk <span style={{ color: '#9CA3AF', fontWeight: 400 }}>(opsional)</span></label>

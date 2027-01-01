@@ -149,8 +149,6 @@ export default function Settings() {
         <form onSubmit={saveHours} className="field-group">
           <div><label className="field-label">Jam buka</label><input className="field-input" required type="time" value={openTime} onChange={(e) => setOpenTime(e.target.value)} /></div>
           <div><label className="field-label">Jam tutup</label><input className="field-input" required type="time" value={closeTime} onChange={(e) => setCloseTime(e.target.value)} /></div>
-          <p style={{ color: '#6B7280', fontSize: 12, lineHeight: 1.5 }}>Jam sekarang {clockLabel} WIB. Status buka/tutup diperbarui otomatis berdasarkan jam operasional toko.</p>
-          <button className="btn-primary-full" type="submit">Simpan Jam</button>
         </form>
         <BottomNav />
       </PageShell>

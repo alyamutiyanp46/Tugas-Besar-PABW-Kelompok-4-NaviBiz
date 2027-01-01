@@ -1,161 +1,53 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, MessageCircle, Star } from 'lucide-react';
+import { ArrowLeft, ShoppingBag, Star } from 'lucide-react';
+import { getOrders, initials, orderTime, orderTotal, rupiah } from '../services/incomingOrders.js';
 
-const pesananMock = [
-  {
-    id: 1001,
-    status: 'Baru',
-    customer_name: 'Andi Pratama',
-    phone: '+62 812-3456-7890',
-    items: 'Nasi Goreng Spesial x2, Es Teh Manis x1',
-    time: '5 menit lalu',
-    total: 57000,
-    avatarColor: 'teal',
-    initial: 'AP'
-  },
-  {
-    id: 1002,
-    status: 'Diproses',
-    customer_name: 'Siti Aminah',
-    phone: '+62 821-1122-3344',
-    items: 'Ayam Geprek x3',
-    time: '12 menit lalu',
-    total: 66000,
-    avatarColor: 'teal',
-    initial: 'SA'
-  },
-  {
-    id: 1003,
-    status: 'Selesai',
-    customer_name: 'Budi Santoso',
-    phone: '+62 813-9988-7766',
-    items: 'Mie Goreng Jawa x1, Kopi Susu Gula Aren x2',
-    time: '1 jam lalu',
-    total: 56000,
-    rating: 5.0,
-    avatarColor: 'teal',
-    initial: 'BS'
-  },
-  {
-    id: 1004,
-    status: 'Baru',
-    customer_name: 'Dewi Lestari',
-    phone: '+62 856-5544-3322',
-    items: 'Roti Bakar Coklat x4',
-    time: '2 jam lalu',
-    total: 60000,
-    avatarColor: 'teal',
-    initial: 'DL'
-  },
-  {
-    id: 1005,
-    status: 'Ditolak',
-    customer_name: 'Rudi Hartono',
-    phone: '+62 877-9876-5432',
-    items: 'Nasi Goreng Spesial x1, Ayam Geprek x1',
-    time: '3 jam lalu',
-    total: 47000,
-    reason: 'Ditolak: Stok produk habis',
-    avatarColor: 'teal',
-    initial: 'RH'
-  }
-];
-
-const FILTERS = ['Semua', 'Baru', 'Diproses', 'Selesai', 'Ditolak'];
-
+const filters = ['Semua', 'Baru', 'Diproses', 'Selesai', 'Ditolak'];
 export default function PesananWA() {
   const navigate = useNavigate();
-  const [activeFilter, setActiveFilter] = useState('Semua');
-
-  const filtered = pesananMock.filter(p => activeFilter === 'Semua' || p.status === activeFilter);
-
-  return (
-    <div className="phone-shell" style={{ backgroundColor: '#F9FAFB', minHeight: '100vh' }}>
-      <div className="wa-header">
-        <div className="wa-header-left">
-          <button className="pos-back-btn" onClick={() => navigate('/dashboard')}>
-            <ArrowLeft size={20} />
-          </button>
-          <div>
-            <div className="wa-header-title">Pesanan</div>
-            <div className="wa-header-sub">2 pesanan baru masuk</div>
-          </div>
-        </div>
-        <button className="wa-icon-btn">
-          <MessageCircle size={20} />
-        </button>
+  const [orders, setOrders] = useState(getOrders);
+  const [filter, setFilter] = useState('Semua');
+  useEffect(() => {
+    const refresh = () => setOrders(getOrders());
+    window.addEventListener('storage', refresh);
+    window.addEventListener('navibiz-orders-updated', refresh);
+    return () => {
+      window.removeEventListener('storage', refresh);
+      window.removeEventListener('navibiz-orders-updated', refresh);
+    };
+  }, []);
+  const count = orders.filter((order) => order.status === 'Baru').length;
+  const visible = orders.filter((order) => filter === 'Semua' || order.status === filter);
+  return <div className="phone-shell incoming-page">
+    <header className="wa-header">
+      <div className="wa-header-left">
+        <button className="pos-back-btn" aria-label="Kembali" onClick={() => navigate('/dashboard')}><ArrowLeft size={20} /></button>
+        <div><div className="wa-header-title">Pesanan Masuk</div><div className="wa-header-sub">{count} pesanan baru masuk</div></div>
       </div>
-
-      <div className="wa-summary-row">
-        <div className="wa-sum-item">
-          <div className="wa-sum-val orange">2</div>
-          <div className="wa-sum-label">Baru</div>
-        </div>
-        <div className="wa-sum-item">
-          <div className="wa-sum-val blue">1</div>
-          <div className="wa-sum-label">Diproses</div>
-        </div>
-        <div className="wa-sum-item">
-          <div className="wa-sum-val green">1</div>
-          <div className="wa-sum-label">Selesai</div>
-        </div>
-        <div className="wa-sum-item">
-          <div className="wa-sum-val red">1</div>
-          <div className="wa-sum-label">Ditolak</div>
-        </div>
-      </div>
-
-      <div className="wa-filter-scroll">
-        {FILTERS.map(f => (
-          <button 
-            key={f}
-            className={`wa-filter-pill ${activeFilter === f ? 'active' : ''}`}
-            onClick={() => setActiveFilter(f)}
-          >
-            {f}
-          </button>
-        ))}
-      </div>
-
-      <div className="wa-list-container">
-        {filtered.map(p => (
-          <div className="wa-card" key={p.id} onClick={() => navigate(`/pesanan-wa/${p.id}`)}>
-            <div className="wa-card-top">
-              <div className="wa-customer">
-                <div className={`wa-avatar ${p.avatarColor}`}>{p.initial}</div>
-                <div>
-                  <div className="wa-cust-name">{p.customer_name}</div>
-                  <div className="wa-cust-phone">{p.phone}</div>
-                </div>
-              </div>
-              <div className={`wa-badge ${p.status.toLowerCase()}`}>{p.status}</div>
-            </div>
-
-            <div className="wa-card-body">
-              <div className="wa-items">{p.items}</div>
-              <div className="wa-body-bottom">
-                <div className="wa-time">{p.time}</div>
-                <div className="wa-total">Rp {p.total.toLocaleString('id-ID')}</div>
-              </div>
-            </div>
-
-            {p.rating && (
-              <div className="wa-rating">
-                <Star size={12} fill="#F59E0B" stroke="#F59E0B" />
-                <Star size={12} fill="#F59E0B" stroke="#F59E0B" />
-                <Star size={12} fill="#F59E0B" stroke="#F59E0B" />
-                <Star size={12} fill="#F59E0B" stroke="#F59E0B" />
-                <Star size={12} fill="#F59E0B" stroke="#F59E0B" />
-                <span style={{ marginLeft: '4px' }}>{p.rating.toFixed(1)}</span>
-              </div>
-            )}
-            {p.reason && (
-              <div className="wa-reason">{p.reason}</div>
-            )}
-          </div>
-        ))}
-      </div>
+      <ShoppingBag size={20} color="#2563eb" />
+    </header>
+    <div className="wa-summary-row">
+      {filters.slice(1).map((status, i) => <div className="wa-sum-item" key={status}>
+        <div className={'wa-sum-val ' + ['orange', 'blue', 'green', 'red'][i]}>{orders.filter((order) => order.status === status).length}</div>
+        <div className="wa-sum-label">{status}</div>
+      </div>)}
     </div>
-  );
+    <div className="wa-filter-scroll">{filters.map((status) => <button key={status} className={'wa-filter-pill' + (filter === status ? ' active' : '')} onClick={() => setFilter(status)}>{status}</button>)}</div>
+    <div className="wa-list-container">
+      {!visible.length && <p>Belum ada pesanan pada status ini.</p>}
+      {visible.map((order) => <button type="button" className="wa-card incoming-card-button" key={order.id} onClick={() => navigate('/pesanan-masuk/' + order.id)}>
+        <div className="wa-card-top"><div className="wa-customer">
+          <div className="wa-avatar teal">{initials(order.customer_name)}</div>
+          <div><div className="wa-cust-name">{order.customer_name}</div><div className="wa-cust-phone">{order.phone}</div></div>
+        </div><div className={'wa-badge ' + order.status.toLowerCase()}>{order.status}</div></div>
+        <div className="wa-card-body">
+          <div className="wa-items">{order.items.map((item) => item.name + ' x' + item.qty).join(', ')}</div>
+          <div className="wa-body-bottom"><span className="wa-time">{orderTime(order.created_at)}</span><span className="wa-total">{rupiah(orderTotal(order))}</span></div>
+        </div>
+        {order.rating && <div className="wa-rating"><Star size={13} fill="#f59e0b" color="#f59e0b" /> {order.rating.toFixed(1)}</div>}
+        {order.reason && <div className="wa-reason">Ditolak: {order.reason}</div>}
+      </button>)}
+    </div>
+  </div>;
 }

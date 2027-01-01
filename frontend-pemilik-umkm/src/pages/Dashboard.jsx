@@ -102,6 +102,7 @@ export default function Dashboard() {
         <div className="dash-section-title" style={{ marginTop: 0, marginBottom: 16 }}>Aksi Cepat</div>
         <div className="quick-actions-scroll">
           <div className="quick-action-item" onClick={() => navigate('/Kasir')}><div className="qa-icon-wrapper primary"><Plus size={28} /></div><div className="qa-label">Catat<br />Penjualan</div></div>
+          <div className="quick-action-item" onClick={() => navigate('/pesanan-masuk')}><div className="qa-icon-wrapper blue-light"><MessageSquare size={28} /></div><div className="qa-label">Pesanan<br />Masuk</div></div>
           <div className="quick-action-item" onClick={() => navigate('/stok', { state: { openAddModal: true } })}><div className="qa-icon-wrapper blue-light"><Package size={28} /></div><div className="qa-label">Tambah<br />Produk</div></div>
           <div className="quick-action-item" onClick={() => navigate('/stok-kritis')}><div className="qa-icon-wrapper orange-light"><RefreshCw size={28} /></div><div className="qa-label">Update<br />Stok</div></div>
           <div className="quick-action-item" onClick={() => navigate('/sales')}><div className="qa-icon-wrapper purple-light"><BarChart2 size={28} /></div><div className="qa-label">Laporan<br />Keuangan</div></div>
@@ -119,9 +120,9 @@ export default function Dashboard() {
 
       <div className="dash-section" style={{ paddingTop: 0 }}><div className="dash-section-title">Penjualan Terbaru <a href="#" onClick={(e) => { e.preventDefault(); navigate('/sales'); }} className="dash-section-link">Lihat semua</a></div>
         {sales.length ? <div className="order-list">{sales.slice(0, 5).map((sale) => {
-          const title = sale.customer_name || `Penjualan ${String(sale.id).slice(0, 8)}`;
-          const itemNames = (sale.sale_items || []).map((item) => `${item.products?.product_name || 'Produk'} ×${item.quantity}`).join(', ');
-          return <div className="order-card" key={sale.id}><div className="order-avatar">{title.slice(0, 2).toUpperCase()}</div><div className="order-info"><div className="order-name">{title}</div><div className="order-desc">{itemNames || new Date(sale.created_at).toLocaleString('id-ID')}</div></div><div className="order-right"><div className="order-price">{rupiah(sale.total_amount)}</div></div></div>;
+          const title = (sale.sale_items || []).map((item) => item.products?.product_name).filter(Boolean).join(', ') || 'Produk';
+          const soldDate = sale.created_at ? new Date(sale.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Tanggal tidak tersedia';
+          return <div className="order-card" key={sale.id}><div className="order-avatar">{title.slice(0, 2).toUpperCase()}</div><div className="order-info"><div className="order-name">{title}</div><div className="order-desc">{soldDate}</div></div><div className="order-right"><div className="order-price">{rupiah(sale.total_amount)}</div></div></div>;
         })}</div> : <div className="dash-white-card" style={{ padding: 18, color: '#94A3B8', fontSize: 13 }}>Belum ada penjualan tersimpan.</div>}
       </div>
 

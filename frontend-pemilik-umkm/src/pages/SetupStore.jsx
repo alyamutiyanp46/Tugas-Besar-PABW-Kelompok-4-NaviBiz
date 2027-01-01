@@ -16,7 +16,11 @@ export default function SetupStore() {
     business_category_other: '',
     product_name: '',
     product_price: '',
-    product_stock: ''
+    product_stock: '',
+    product_cost: '',
+    product_category: '',
+    product_sku: '',
+    product_description: ''
   });
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
@@ -31,6 +35,11 @@ export default function SetupStore() {
       .then((res) => { if (res.data?.data?.length) setCategories(res.data.data); })
       .catch((error) => setCategoryError(error.response?.data?.message || 'Kategori usaha gagal dimuat dari server. Pastikan backend aktif.'));
   }, []);
+
+  useEffect(() => {
+    if (!imagePreview) return;
+    return () => URL.revokeObjectURL(imagePreview);
+  }, [imagePreview]);
 
   const set = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
@@ -51,6 +60,9 @@ export default function SetupStore() {
     if (!form.product_name.trim()) errs.product_name = 'Wajib diisi';
     if (!form.product_price.trim()) errs.product_price = 'Wajib diisi';
     if (!form.product_stock.trim()) errs.product_stock = 'Wajib diisi';
+    if (form.product_price && (!Number.isFinite(Number(form.product_price)) || Number(form.product_price) < 0)) errs.product_price = 'Harga harus 0 atau lebih';
+    if (form.product_stock && (!Number.isInteger(Number(form.product_stock)) || Number(form.product_stock) < 0)) errs.product_stock = 'Stok harus bilangan bulat 0 atau lebih';
+    if (form.product_cost && (!Number.isFinite(Number(form.product_cost)) || Number(form.product_cost) < 0)) errs.product_cost = 'Harga modal harus 0 atau lebih';
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setErrors({});
     const saved = await saveStore();
@@ -59,13 +71,13 @@ export default function SetupStore() {
 
   const skipStep2 = async () => {
     setErrors({});
-    const saved = await saveStore();
+    const saved = await saveStore(false);
     if (saved) navigate('/dashboard', { replace: true });
   };
 
   // Save the store first, then its initial product. Stay on this form if either
   // request fails so a product is never silently skipped.
-  const saveStore = async () => {
+  const saveStore = async (includeProduct = true) => {
     setLoading(true);
     setErrors({});
     const storePayload = {
@@ -83,12 +95,15 @@ export default function SetupStore() {
       localStorage.setItem('navibiz_store', JSON.stringify({ ...savedStore, ...storePayload }));
 
       // Save product if filled
-      if (form.product_name) {
+      if (includeProduct && form.product_name.trim()) {
         const productPayload = {
           product_name: form.product_name.trim(),
           price: Number(form.product_price || 0),
           stock: Number(form.product_stock || 0),
-          category_name: isOtherCategory ? form.business_category_other.trim() : (selectedCategory?.name || ''),
+          category_name: form.product_category.trim() || (isOtherCategory ? form.business_category_other.trim() : (selectedCategory?.name || '')),
+          ...(form.product_cost.trim() ? { cost: Number(form.product_cost) } : {}),
+          ...(form.product_sku.trim() ? { sku: form.product_sku.trim() } : {}),
+          description: form.product_description.trim(),
         };
         if (imageFile) {
           const formData = new FormData();
@@ -255,11 +270,17 @@ export default function SetupStore() {
               <input 
                 id="file-upload" 
                 type="file" 
-                accept="image/*" 
+                accept="image/jpeg,image/png" 
                 style={{ display: 'none' }} 
                 onChange={(e) => {
                   const file = e.target.files[0];
                   if (file) {
+                    if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+                      setErrors((prev) => ({ ...prev, general: 'Foto harus JPG atau PNG, maksimal 2 MB.' }));
+                      e.target.value = '';
+                      return;
+                    }
+                    setErrors((prev) => ({ ...prev, general: '' }));
                     setImageFile(file);
                     setImagePreview(URL.createObjectURL(file));
                   }
@@ -273,7 +294,7 @@ export default function SetupStore() {
                 className="input-new"
                 type="text"
                 placeholder="cth: Kopi Susu Aren"
-                value={form.product_name}
+                aria-label="Nama Produk" value={form.product_name}
                 onChange={set('product_name')}
                 style={{ borderColor: errors.product_name ? '#EF4444' : '#E5E7EB' }}
               />
@@ -289,7 +310,7 @@ export default function SetupStore() {
                     type="number"
                     placeholder="0"
                     style={{ paddingLeft: '44px', borderColor: errors.product_price ? '#EF4444' : '#E5E7EB' }}
-                    value={form.product_price}
+                    aria-label="Harga Jual" value={form.product_price}
                     onChange={set('product_price')}
                   />
                 </div>
@@ -300,13 +321,33 @@ export default function SetupStore() {
                   className="input-new"
                   type="number"
                   placeholder="0"
-                  value={form.product_stock}
+                  aria-label="Stok Awal" value={form.product_stock}
                   onChange={set('product_stock')}
                   style={{ borderColor: errors.product_stock ? '#EF4444' : '#E5E7EB' }}
                 />
               </div>
             </div>
 
+            <div className="input-group-new">
+              <label className="label-new" htmlFor="initial-product-category">Kategori Produk (opsional)</label>
+              <input id="initial-product-category" className="input-new" placeholder="cth: Minuman" value={form.product_category} onChange={set('product_category')} />
+            </div>
+            <div className="input-group-new">
+              <label className="label-new" htmlFor="initial-product-cost">Harga Modal (opsional)</label>
+              <div style={{ position: 'relative' }}>
+                <span style={{ position: 'absolute', left: 16, top: 15, color: '#6B7280' }}>Rp</span>
+                <input id="initial-product-cost" className="input-new" type="number" min="0" placeholder="0" style={{ paddingLeft: 44 }} value={form.product_cost} onChange={set('product_cost')} />
+              </div>
+              {errors.product_cost && <div className="weak-text">{errors.product_cost}</div>}
+            </div>
+            <div className="input-group-new">
+              <label className="label-new" htmlFor="initial-product-sku">Kode SKU (opsional)</label>
+              <input id="initial-product-sku" className="input-new" placeholder="cth: KSA-001" value={form.product_sku} onChange={set('product_sku')} />
+            </div>
+            <div className="input-group-new">
+              <label className="label-new" htmlFor="initial-product-description">Deskripsi Produk (opsional)</label>
+              <textarea id="initial-product-description" className="input-new" rows={4} placeholder="Tulis bahan, ukuran, atau keunggulan produk" value={form.product_description} onChange={set('product_description')} style={{ resize: 'vertical' }} />
+            </div>
             <div style={{ marginTop: '32px' }}>
               {errors.general && <div className="weak-text" role="alert">{errors.general}</div>}
               <button className="btn-primary-full" type="submit" disabled={loading}>{loading ? 'Menyimpan...' : 'Lanjutkan'}</button>

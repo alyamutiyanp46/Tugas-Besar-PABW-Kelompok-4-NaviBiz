@@ -1,0 +1,40 @@
+.checkout-page { width: min(100%, 390px); min-height: 100vh; margin: 0 auto; padding: 20px 18px 28px; background: #f5f7fb; color: #182338; }
+.checkout-header { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+.checkout-header h1 { margin: 0; font-size: 21px; font-weight: 700; }
+.checkout-header p, .checkout-muted { margin: 3px 0 0; color: #64748b; font-size: 13px; }
+.checkout-back { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #e8edf5; color: #334155; cursor: pointer; }
+.checkout-card { padding: 18px; border: 1px solid #e1e6ef; border-radius: 18px; background: white; }
+.checkout-amount { display: block; margin-top: 5px; font-size: 26px; color: #245bea; }
+.checkout-page h2 { font-size: 16px; font-weight: 700; margin: 18px 0 10px; }
+.checkout-options { display: grid; gap: 9px; }
+.checkout-option { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid #dce3ed; border-radius: 14px; background: white; color: #344054; text-align: left; cursor: pointer; }
+.checkout-option span { flex: 1; }
+.checkout-option i { width: 18px; height: 18px; border: 1px solid #94a3b8; border-radius: 50%; }
+.checkout-option.selected { border-color: #2563eb; background: #eff5ff; color: #245bea; }
+.checkout-option.selected i { border: 5px solid #2563eb; background: white; }
+.checkout-primary { width: 100%; margin-top: 20px; padding: 14px; border: 0; border-radius: 14px; background: #2563eb; color: white; font-weight: 700; cursor: pointer; }
+.checkout-primary:disabled { opacity: .65; }
+.checkout-success { display: flex; align-items: center; gap: 9px; padding: 12px; margin-bottom: 14px; border-radius: 12px; background: #dcfce7; color: #166534; font-size: 14px; }
+.checkout-receipt h2 { margin: 0; }
+.checkout-receipt hr { border: 0; border-top: 1px solid #e2e8f0; margin: 15px 0; }
+.checkout-line { display: flex; justify-content: space-between; gap: 10px; margin: 12px 0; font-size: 14px; }
+.checkout-line small { display: block; margin-top: 3px; color: #64748b; }
+.checkout-total { font-size: 18px; color: #245bea; }
+.checkout-error { color: #b91c1c; font-size: 14px; }
+.checkout-cash { margin-top: 18px; padding: 15px; background: white; border: 1px solid #e1e6ef; border-radius: 16px; }
+.checkout-cash label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+.checkout-cash input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: white; color: #182338; font: inherit; }
+.checkout-cash .checkout-line { margin-bottom: 0; }
+.receipt-paper { padding: 23px 18px; background: #fff; border: 1px solid #e1e6ef; border-radius: 12px 12px 0 0; box-shadow: 0 4px 12px rgba(15,23,42,.07); color: #243044; }
+.receipt-heading { text-align: center; }
+.receipt-heading h2 { margin: 0 0 5px; font-size: 20px; }
+.receipt-heading p { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .1em; }
+.receipt-heading time, .receipt-product div, .receipt-thanks { color: #64748b; font-size: 12px; }
+.receipt-divider { border-top: 1px dashed #94a3b8; margin: 16px 0; }
+.receipt-product { margin: 12px 0; font-size: 14px; }
+.receipt-product div, .receipt-row { display: flex; justify-content: space-between; gap: 8px; }
+.receipt-product div { margin-top: 3px; }
+.receipt-row { margin: 9px 0; font-size: 14px; }
+.receipt-grand { font-size: 18px; color: #182338; }
+.receipt-change { color: #15803d; }
+.receipt-thanks { margin: 0; text-align: center; }

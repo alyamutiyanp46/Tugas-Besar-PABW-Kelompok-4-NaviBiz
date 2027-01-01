@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Search, Plus, Check } from 'lucide-react';
 import api, { getImageUrl } from '../services/api.js';
+
 
 // Helper for UI emoji placeholders based on name
 const getEmoji = (name) => {
@@ -17,12 +18,11 @@ const getEmoji = (name) => {
 
 export default function Kasir() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [products, setProducts] = useState([]);
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState(() => location.state?.cart || []);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('Semua');
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
@@ -74,30 +74,18 @@ export default function Kasir() {
     return item ? item.quantity : 0;
   };
 
-  const handleSimpan = async () => {
-    if (cart.length === 0) return;
-    setLoading(true);
-    
-    // Create description from cart items
-    try {
-      await api.post('/sales', {
-        payment_method: 'tunai',
-        items: cart.map((item) => ({ product_id: item.product_id, quantity: item.quantity })),
-      });
-      setShowSuccess(true);
-    } catch (err) {
-      alert((err.response?.data?.message) || `Gagal menyimpan: ${err.message || String(err)}`);
-    } finally {
-      setLoading(false);
-    }
+  const handleSimpan = () => {
+    if (!cart.length) return;
+    navigate('/kasir/pembayaran', {
+      state: {
+        cart,
+        items: cart.map((item) => ({
+          ...item,
+          name: products.find((product) => product.id === item.product_id)?.product_name || 'Produk',
+        })),
+      },
+    });
   };
-
-  const finishTransaction = () => {
-    setCart([]);
-    setShowSuccess(false);
-    api.get('/products').then((r) => setProducts(r.data?.data || [])).catch(() => {});
-  };
-
   return (
     <div className="phone-shell" style={{ backgroundColor: '#F9FAFB', minHeight: '100vh', position: 'relative' }}>
       {/* Header */}
@@ -172,42 +160,18 @@ export default function Kasir() {
       {/* Bottom Bar */}
       <div className="pos-bottom-bar" style={{ position: 'absolute' }}>
         <div className="pos-bot-left">
-          <div className="pos-bot-items">{totalItems} item · Tunai</div>
+          <div className="pos-bot-items">{totalItems} item</div>
           <div className="pos-bot-total">Rp {total.toLocaleString('id-ID')}</div>
         </div>
         <button 
           className={`pos-btn-simpan ${cart.length > 0 ? 'active' : ''}`}
-          disabled={cart.length === 0 || loading}
+          disabled={cart.length === 0}
           onClick={handleSimpan}
         >
-          {loading ? 'Menyimpan...' : (
-            <>
-              <Check size={18} /> Simpan
-            </>
-          )}
+          <><Check size={18} /> Pilih Pembayaran</>
         </button>
       </div>
 
-      {/* Success Modal/Sheet */}
-      {showSuccess && (
-        <div className="sheet-overlay">
-          <div className="sheet-modal">
-            <div className="sheet-handle" />
-            <div className="sheet-title">Transaksi Berhasil!</div>
-            <div className="sheet-subtitle">Pendapatan telah masuk ke laporan hari ini</div>
-            
-            <div className="sheet-summary-box">
-              <div className="sheet-sum-label">Total transaksi</div>
-              <div className="sheet-sum-val">Rp {total.toLocaleString('id-ID')}</div>
-            </div>
-
-            <div className="sheet-btn-row">
-              <button className="btn-outline-full" onClick={finishTransaction}>Selesai</button>
-              <button className="btn-primary-full-sheet" onClick={finishTransaction}>Cetak Struk</button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

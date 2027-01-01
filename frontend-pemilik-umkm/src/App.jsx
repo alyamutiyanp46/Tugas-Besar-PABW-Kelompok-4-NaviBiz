@@ -9,10 +9,13 @@ import SetupStore from './pages/SetupStore.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Products from './pages/Products.jsx';
 import Kasir from './pages/Kasir.jsx';
+import { PaymentPage, ReceiptPage } from './pages/Checkout.jsx';
 import Sales from './pages/Sales.jsx';
 import Toko from './pages/Toko.jsx';
 import PesananWA from './pages/PesananWA.jsx';
+import './pages/IncomingOrders.css';
 import PesananWADetail from './pages/PesananWADetail.jsx';
+import CustomerChat from './pages/CustomerChat.jsx';
 import Stok from './pages/Stok.jsx';
 import StokKritis from './pages/StokKritis.jsx';
 import ProductDetail from './pages/ProductDetail.jsx';
@@ -52,6 +55,8 @@ export default function App() {
           path="/products"
           element={<ProtectedRoute><Products /></ProtectedRoute>}
         />
+        <Route path="/kasir/pembayaran" element={<ProtectedRoute><PaymentPage /></ProtectedRoute>} />
+        <Route path="/kasir/struk" element={<ProtectedRoute><ReceiptPage /></ProtectedRoute>} />
         <Route
           path="/kasir"
           element={<ProtectedRoute><Kasir /></ProtectedRoute>}
@@ -65,11 +70,11 @@ export default function App() {
           element={<ProtectedRoute><Toko /></ProtectedRoute>}
         />
         <Route
-          path="/pesanan-wa"
+          path="/pesanan-masuk"
           element={<ProtectedRoute><PesananWA /></ProtectedRoute>}
         />
         <Route
-          path="/pesanan-wa/:id"
+          path="/pesanan-masuk/:id"
           element={<ProtectedRoute><PesananWADetail /></ProtectedRoute>}
         />
         <Route
@@ -100,6 +105,8 @@ export default function App() {
           path="/pengaturan"
           element={<ProtectedRoute><Settings /></ProtectedRoute>}
         />
+
+        <Route path="/pesanan-masuk/:id/chat" element={<ProtectedRoute><CustomerChat /></ProtectedRoute>} />
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
