@@ -53,17 +53,8 @@ export default function ProfilePage() {
 
       <main className="page-content profile-content">
         <section className="profile-hero">
-          <div className="profile-hero__top">
-            <div className="profile-hero__avatar-wrap">
-              <Avatar name={user.name} src={user.avatarUrl} size="xl" ring/>
-              <button type="button" className="profile-hero__edit" aria-label="Edit profil" onClick={() => navigate('/profil/edit')}>
-                <Icon name="edit" size={15}/>
-              </button>
-            </div>
-            <button type="button" className="profile-hero__edit-btn" onClick={() => navigate('/profil/edit')}>
-              <Icon name="edit" size={15}/>
-              Edit Profil
-            </button>
+          <div className="profile-hero__avatar-wrap">
+            <Avatar name={user.name} src={user.avatarUrl} size="xl" ring/>
           </div>
 
           <h2 className="profile-hero__name">{user.name}</h2>

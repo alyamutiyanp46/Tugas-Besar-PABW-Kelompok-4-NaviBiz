@@ -54,7 +54,7 @@ export default function LoginPage() {
         }
     };
     const handleForgot = () => {
-        toast('Fitur reset password belum tersedia. Hubungi bantuan@navibiz.id untuk bantuan.', 'error');
+        toast('Fitur reset password belum tersedia. Hubungi navibizsupport@gmail.com untuk bantuan.', 'error');
     };
     return (<div className="page auth-page">
       <header className="auth-top">

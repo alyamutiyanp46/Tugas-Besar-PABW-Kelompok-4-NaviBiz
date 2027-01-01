@@ -924,6 +924,13 @@
   justify-content: center;
   text-align: left;
 }
+.dialog__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  text-align: left;
+}
 .dialog__actions {
   display: flex;
   flex-direction: column;

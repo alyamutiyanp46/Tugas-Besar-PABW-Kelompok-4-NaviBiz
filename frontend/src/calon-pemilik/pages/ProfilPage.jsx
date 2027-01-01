@@ -379,15 +379,15 @@ export function ProfilPage() {
               type="button"
               className="profile-group-row"
               onClick={() => {
-                navigator.clipboard?.writeText('support@navibiz.id');
-                setToast('Email support@navibiz.id disalin!');
+                navigator.clipboard?.writeText('navibizsupport@gmail.com');
+                setToast('Email navibizsupport@gmail.com disalin!');
               }}
             >
               <div className="row-center" style={{ gap: 12 }}>
                 <span className="profile-group-icon"><MessageSquare size={17} strokeWidth={1.8} /></span>
                 <div>
                   <strong style={{ display: 'block', fontSize: 'var(--text-base)', fontWeight: 600 }}>Hubungi Support</strong>
-                  <span className="text-muted" style={{ fontSize: '11.5px' }}>support@navibiz.id</span>
+                  <span className="text-muted" style={{ fontSize: '11.5px' }}>navibizsupport@gmail.com</span>
                 </div>
               </div>
               <ChevronRight size={16} color="var(--color-text-muted)" />

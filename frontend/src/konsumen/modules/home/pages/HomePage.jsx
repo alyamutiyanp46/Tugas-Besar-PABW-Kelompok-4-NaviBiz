@@ -7,7 +7,7 @@ import { LoadingState, ErrorState, EmptyState } from '../../../shared/components
 import { BottomNav } from '../../../shared/components/BottomNav';
 import { LocationDialog } from '../../../shared/components/LocationDialog';
 import { useAsync } from '../../../shared/hooks/useAsync';
-import { getGrantedLocation, resolveLocationName, useLocationPrompt } from '../../../shared/hooks/useLocationPrompt';
+import { getGrantedLocation, hasUserLocation, resolveLocationName, useLocationPrompt } from '../../../shared/hooks/useLocationPrompt';
 import { useToast } from '../../../shared/context/ToastContext';
 import { useAuth } from '../../auth/context/AuthContext';
 import { useCart } from '../../cart/context/CartContext';
@@ -24,7 +24,7 @@ export default function HomePage() {
     const syncLocation = useCallback(async (coords) => {
         if (!user || !coords)
             return;
-        const location = await resolveLocationName(coords.lat, coords.lng);
+        const location = coords.name ?? await resolveLocationName(coords.lat, coords.lng);
         const payload = {
             name: user.name,
             email: user.email,
@@ -45,15 +45,16 @@ export default function HomePage() {
         await syncLocation(coords);
         toast('Lokasi berhasil diaktifkan.', 'success');
     }, [syncLocation, toast]);
-    const { open: locationOpen, requesting: locationLoading, error: locationError, requestLocation, dismiss: dismissLocation, } = useLocationPrompt({
+    const hasLocation = hasUserLocation(user?.location);
+    const { open: locationOpen, requesting: locationLoading, manual: locationManual, error: locationError, requestLocation, dismiss: dismissLocation, submitManual: submitManualLocation, clearError: clearLocationError, } = useLocationPrompt({
         onGranted: handleLocationGranted,
+        skip: hasLocation,
     });
     const syncedLocationRef = useRef(false);
     useEffect(() => {
         if (syncedLocationRef.current || !user)
             return;
-        const current = (user.location ?? '').trim();
-        if (current && current !== 'Lokasi belum diatur')
+        if (hasUserLocation(user.location))
             return;
         const granted = getGrantedLocation();
         if (!granted)
@@ -146,6 +147,6 @@ export default function HomePage() {
 
       <BottomNav />
 
-      <LocationDialog open={locationOpen} loading={locationLoading} error={locationError} onActivate={requestLocation} onDismiss={dismissLocation}/>
+      <LocationDialog open={locationOpen} loading={locationLoading} manual={locationManual} error={locationError} onActivate={requestLocation} onDismiss={dismissLocation} onSubmitManual={submitManualLocation} onClearError={clearLocationError}/>
     </div>);
 }

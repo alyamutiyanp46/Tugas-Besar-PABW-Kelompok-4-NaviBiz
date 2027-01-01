@@ -30,7 +30,19 @@ Implementasi **Modul 4: Transaksi dan Layanan Konsumen (14 use case)** mengikuti
    - Ganti `<password>` dengan password database Supabase (URL-encoded bila mengandung karakter khusus).
 3. Salin connection string tersebut ke `backend/.env` sebagai `SUPABASE_DB_URL=...`.
 4. Jalankan backend. TypeORM (`DB_SYNCHRONIZE=true`, default) otomatis membuat semua tabel di schema `public`, lalu `SeedService` mengisi data demo secara idempoten.
-5. Opsional: bila ingin membuat tabel manual lewat **Supabase SQL Editor**, jalankan isi `supabase/schema.sql`, lalu set `DB_SYNCHRONIZE=false` di `.env`.
+5. Opsional — buat skema manual lewat **Supabase SQL Editor** (misalnya untuk project Supabase milik PIC admin): buka `supabase/migrations/20261231093551_init_navibiz.sql`, salin seluruh isinya ke SQL Editor, klik **Run**, lalu set `DB_SYNCHRONIZE=false` di `.env`. Migration ini membuat 27 tabel, 4 sequence, dan index yang sama dengan project referensi; RLS aktif tanpa policy sehingga akses data lewat backend (koneksi Postgres/Session pooler). Data demo tetap diisi `SeedService` saat backend start.
+
+### Menyalin Skema ke Project Supabase Lain (PIC Admin)
+
+1. Buka `backend/supabase/migrations/20261231093551_init_navibiz.sql`.
+2. Salin seluruh isinya ke **Supabase Dashboard → SQL Editor → New query → Run**.
+3. Set `DB_SYNCHRONIZE=false` di `backend/.env` project tujuan.
+4. Jalankan backend; `SeedService` mengisi akun dan data demo secara idempoten.
+
+Catatan:
+- Migration hanya membuat struktur (27 tabel, 4 sequence, 1 index non-PK); data pengguna dari project asal tidak ikut tersalin.
+- RLS aktif tanpa policy. Backend memakai koneksi Postgres `postgres`/Session pooler sehingga tetap bisa membaca/menulis; Supabase Data API (`anon`/`authenticated`) tidak diberi akses.
+- Akun admin demo: `admin@navibiz.id` / `password123`.
 
 ## Menjalankan
 
@@ -61,7 +73,7 @@ Folder upload (`uploads/`) dibuat otomatis. `SeedService` mengisi data awal seca
 | `DB_SSL` | `true` | Aktifkan SSL koneksi Postgres (Supabase wajib SSL) |
 | `DB_SSL_REJECT_UNAUTHORIZED` | `false` | `false` untuk pooler Supabase; `true` bila memakai CA valid |
 | `DB_SCHEMA` | `public` | Schema Postgres yang dipakai |
-| `DB_SYNCHRONIZE` | `true` | Buat/selaraskan tabel otomatis dari entity saat boot; set `false` bila memakai `supabase/schema.sql` |
+| `DB_SYNCHRONIZE` | `true` | Buat/selaraskan tabel otomatis dari entity saat boot; set `false` bila memakai migration `supabase/migrations/20261231093551_init_navibiz.sql` |
 | `DB_POOL_MAX` | `10` | Maksimum koneksi pool `pg` |
 | `DB_CONNECT_TIMEOUT_MS` | `10000` | Timeout koneksi ke Supabase |
 | `DB_IDLE_TIMEOUT_MS` | `30000` | Timeout koneksi idle pool |
@@ -264,7 +276,8 @@ src/
 ├── uploads/                 # upload gambar (multer)
 └── owner/                   # endpoint Pemilik UMKM: store, products, transactions, forum
 
-supabase/schema.sql          # skema PostgreSQL manual untuk Supabase SQL Editor (opsional)
+supabase/migrations/
+└── 20261231093551_init_navibiz.sql  # baseline migration Supabase (salin ke SQL Editor)
 ```
 
 ## Perintah

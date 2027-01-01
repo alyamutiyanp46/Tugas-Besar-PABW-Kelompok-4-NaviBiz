@@ -57,11 +57,12 @@ export default function HelpPage() {
           <p className="weight-bold text-md" style={{ marginBottom: 6 }}>
             Masih butuh bantuan?
           </p>
-          <p className="text-sm text-secondary" style={{ marginBottom: 14, lineHeight: 1.6 }}>
+          <p className="text-sm text-secondary" style={{ marginBottom: 6, lineHeight: 1.6 }}>
             Hubungi tim dukungan NaviBiz melalui email berikut.
           </p>
+          <p className="weight-semibold text-sm" style={{ marginBottom: 14 }}>navibizsupport@gmail.com</p>
           <div className="stack" style={{ gap: 10 }}>
-            <Button variant="outline" block icon="mail" onClick={() => window.open('https://mail.google.com/mail/?view=cm&fs=1&to=support@navibiz.id', '_blank', 'noopener,noreferrer')}>
+            <Button variant="outline" block icon="mail" onClick={() => window.open('https://mail.google.com/mail/?view=cm&fs=1&to=navibizsupport@gmail.com', '_blank', 'noopener,noreferrer')}>
               Email Dukungan
             </Button>
           </div>

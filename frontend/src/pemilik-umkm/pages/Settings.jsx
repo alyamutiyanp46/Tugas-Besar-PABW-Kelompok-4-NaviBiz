@@ -123,7 +123,7 @@ export default function Settings() {
             </div>
             <div className="set-list-content">
               <div className="set-list-name">Hubungi Support</div>
-              <div className="set-list-sub">support@navibiz.id</div>
+              <div className="set-list-sub">navibizsupport@gmail.com</div>
             </div>
             <ChevronRight size={18} color="#D1D5DB" />
           </div>
