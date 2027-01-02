@@ -33,6 +33,8 @@ export class AuthService {
     const name = String(input.full_name ?? input.name ?? '').trim();
     const email = String(input.email ?? '').trim().toLowerCase();
     const phone = cleanPhone(String(input.whatsapp_number ?? input.phone ?? ''));
+    const kabupaten_kota = String(input.kabupaten_kota ?? '').trim();
+    const kecamatan = String(input.kecamatan ?? '').trim();
     const password = String(input.password ?? '');
     const role = input.full_name ? 'pemilik_umkm' : (input.role === 'calon_pemilik' ? 'calon_pemilik' : 'konsumen');
     if (name.length < 3 || !email || password.length < 8) throw new BadRequestException('Nama, email, dan password minimal 8 karakter wajib diisi.');
@@ -65,9 +67,9 @@ export class AuthService {
     if (!user) throw new ServiceUnavailableException('Supabase Auth tidak mengembalikan akun.');
     // Role is written by the trusted backend, never accepted from user_metadata
     // in the database trigger (user_metadata can be edited by the account owner).
-    const { error: roleError } = await this.supabase.adminClient().from('profiles').update({ role, updated_at: new Date().toISOString() }).eq('id', user.id);
+    const { error: roleError } = await this.supabase.adminClient().from('profiles').update({ role, kabupaten_kota, kecamatan, updated_at: new Date().toISOString() }).eq('id', user.id);
     if (roleError) throw new ServiceUnavailableException('Akun terbentuk, tetapi profil Supabase gagal disiapkan.');
-    const profile = { id: user.id, name, email, phone, role, location: 'Lokasi belum diatur', avatarUrl: null, stats: { totalOrders: 0, favorites: 0, rewardPoints: 0 } };
+    const profile = { id: user.id, name, email, phone, role, kabupaten_kota, kecamatan, location: 'Lokasi belum diatur', avatarUrl: null, stats: { totalOrders: 0, favorites: 0, rewardPoints: 0 } };
     if (role === 'pemilik_umkm') {
       return { user: profile, accessToken: result.data.session?.access_token ?? null, requiresEmailConfirmation: !result.data.session };
     }
@@ -97,6 +99,8 @@ export class AuthService {
       email: profile.email,
       phone: profile.phone,
       whatsapp_number: profile.phone,
+      kabupaten_kota: profile.kabupaten_kota ?? '',
+      kecamatan: profile.kecamatan ?? '',
       location: profile.location ?? 'Lokasi belum diatur',
       avatarUrl: profile.avatar_url ?? null,
       role: profile.role,

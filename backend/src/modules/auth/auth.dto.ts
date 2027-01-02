@@ -10,6 +10,8 @@ export class RegisterDto {
   @IsOptional() @IsString() full_name?: string;
   @IsOptional() @IsString() whatsapp_number?: string;
   @IsOptional() @IsString() password_confirmation?: string;
+  @IsOptional() @IsString() kabupaten_kota?: string;
+  @IsOptional() @IsString() kecamatan?: string;
 }
 
 export class LoginDto {
