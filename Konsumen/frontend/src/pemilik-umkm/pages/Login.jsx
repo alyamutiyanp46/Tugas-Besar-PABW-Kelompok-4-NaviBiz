@@ -1,0 +1,116 @@
+import React, { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import BrandLogo from '../components/BrandLogo.jsx';
+import api from '../services/api.js';
+
+export default function Login() {
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ email: '', password: '' });
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const onLogin = async (e) => {
+    e.preventDefault();
+    if (!form.email || !form.password) {
+      setError('Email dan password wajib diisi.');
+      return;
+    }
+    setError('');
+    setLoading(true);
+
+    try {
+      const response = await api.post('/auth/login', {
+        email: form.email.trim().toLowerCase(),
+        password: form.password,
+      });
+      const result = response.data?.data || response.data;
+      if (!result?.accessToken || !result?.user) throw new Error('Backend tidak mengembalikan sesi login.');
+      localStorage.setItem('navibiz_token', result.accessToken);
+      localStorage.setItem('navibiz_user', JSON.stringify({
+        ...result.user,
+        full_name: result.user.full_name || result.user.name || '',
+        whatsapp_number: result.user.whatsapp_number || result.user.phone || '',
+      }));
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      const message = err.response?.data?.message;
+      setError(Array.isArray(message) ? message.join(' ') : (message || err.message || 'Login gagal.'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <main className="auth-screen">
+      <div className="login-header-new"><BrandLogo className="login-brand-logo" /></div>
+
+      <div className="auth-body">
+        <h1 className="auth-title-new">Masuk ke Akun</h1>
+        <p className="auth-subtitle-new">Kelola bisnis Anda dimanapun, kapanpun</p>
+
+        <form onSubmit={onLogin}>
+          {/* Email */}
+          <div className="input-group-new">
+            <label className="label-new">Alamat Email</label>
+            <div className="input-wrapper-icon">
+              <div className="input-icon-left-new">
+                <Mail size={18} />
+              </div>
+              <input
+                name="email"
+                className="input-new input-with-icon-left"
+                type="email"
+                placeholder="email@toko.com"
+                value={form.email}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
+
+          {/* Password */}
+          <div className="input-group-new">
+            <label className="label-new">Password</label>
+            <div className="input-wrapper-icon">
+              <div className="input-icon-left-new">
+                <Lock size={18} />
+              </div>
+              <input
+                name="password"
+                className="input-new input-with-icon-left input-with-icon-right"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Minimal 8 karakter"
+                value={form.password}
+                onChange={handleChange}
+              />
+              <button
+                type="button"
+                className="input-icon-right-new"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+            <div style={{ textAlign: 'right', marginTop: '8px' }}>
+              <Link to="#" onClick={(e) => e.preventDefault()} style={{ fontSize: '13px', color: '#2563EB', fontWeight: '500' }}>Lupa password?</Link>
+            </div>
+          </div>
+
+          {error && <div className="field-error" style={{ textAlign: 'center', marginBottom: '16px' }}>{error}</div>}
+
+          <button className="btn-primary-full" type="submit" disabled={loading} style={{ marginTop: '24px' }}>
+            {loading ? 'Memproses...' : 'Masuk'}
+          </button>
+        </form>
+
+        <div className="auth-footer-link">
+          Belum punya akun? <Link to="/register" style={{ color: '#2563EB', fontWeight: '700' }}>Daftar Sekarang</Link>
+        </div>
+      </div>
+    </main>
+  );
+}

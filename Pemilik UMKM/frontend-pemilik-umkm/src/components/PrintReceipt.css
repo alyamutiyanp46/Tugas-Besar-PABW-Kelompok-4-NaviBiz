@@ -1,0 +1,12 @@
+.print-receipt { display: none; }
+@media print {
+  @page { margin: 8mm; }
+  body > :not(.print-receipt) { display: none !important; }
+  html, body { margin: 0 !important; padding: 0 !important; background: white !important; height: auto !important; overflow: visible !important; }
+  .print-receipt { display: block !important; width: 70mm; max-width: 100%; margin: 0 auto; color: #000; background: #fff; font: 12px/1.4 monospace; }
+  .print-receipt h1, .print-receipt > p { text-align: center; margin: 4px 0; }
+  .print-receipt h1 { font-size: 18px; }
+  .print-receipt hr { border: 0; border-top: 1px dashed #000; margin: 10px 0; }
+  .print-receipt-item { margin: 7px 0; break-inside: avoid; }
+  .print-receipt-item div, .print-receipt-total { display: flex; justify-content: space-between; gap: 5px; }
+}

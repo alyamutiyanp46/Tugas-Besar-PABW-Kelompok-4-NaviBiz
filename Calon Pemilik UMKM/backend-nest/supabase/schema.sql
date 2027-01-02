@@ -1,0 +1,306 @@
+-- ============================================================
+-- NaviBiz — Supabase PostgreSQL Schema
+-- Role: Calon Pemilik UMKM (selaras dengan frontend terbaru)
+-- Cara pakai: Paste seluruh isi file ini ke Supabase SQL Editor lalu Run.
+-- ============================================================
+
+-- Extension untuk UUID
+create extension if not exists "pgcrypto";
+
+-- 1. PROFILES (terhubung ke auth.users Supabase)
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  name text not null,
+  email text not null unique,
+  phone text default '',
+  address text default '',
+  district text default '',
+  city text default '',
+  avatar_url text,
+  role text not null default 'calon_pemilik' check (role in ('calon_pemilik', 'pemilik_umkm', 'konsumen', 'investor')),
+  is_verified boolean not null default true,
+  has_completed_quiz boolean not null default false,
+  joined_at date not null default current_date,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- 2. QUIZ ANSWERS
+create table if not exists public.quiz_answers (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  bidang_usaha text not null,
+  modal_awal text not null,
+  pengalaman text not null,
+  waktu_luang text not null,
+  lokasi_usaha text not null,
+  selected_recommendation_id text,
+  updated_at timestamptz not null default now()
+);
+
+-- 3. BUSINESS RECOMMENDATIONS (seed master)
+create table if not exists public.business_recommendations (
+  id text primary key,
+  name text not null,
+  sector text not null,
+  match_score integer not null default 70,
+  summary text not null,
+  reasons jsonb not null default '[]'::jsonb,
+  estimated_capital text not null,
+  estimated_bep text not null,
+  image_tone text not null default 'primary',
+  is_top_pick boolean not null default false
+);
+
+-- 4. ROADMAP PROGRESS
+create table if not exists public.roadmap_progress (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  current_stage integer not null default 1 check (current_stage between 1 and 6),
+  completion_pct integer not null default 0 check (completion_pct between 0 and 100),
+  completed_stages jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+-- 5. TAHAP 1: IDE & VALIDASI
+create table if not exists public.ide_validasi (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+-- 6. TAHAP 2 & MODAL: KALKULATOR MODAL
+create table if not exists public.modal_plans (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+-- 7. TAHAP 3 & BUSINESS PLAN
+create table if not exists public.business_plans (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null unique references public.profiles(id) on delete cascade,
+  nama_usaha text not null default 'Usaha Baruku',
+  tagline text not null default '',
+  pemilik_name text not null default '',
+  jenis_usaha text not null default 'produk',
+  kategori_bisnis text not null default 'Kuliner',
+  target_pelanggan text not null default '',
+  target_model text not null default 'b2c',
+  cara_jual_mode text not null default 'keduanya',
+  distribusi_mode text not null default 'sendiri',
+  saluran_utama jsonb not null default '["whatsapp","instagram"]'::jsonb,
+  cara_jual_catatan text not null default '',
+  jam_buka text not null default '08:00',
+  jam_tutup text not null default '20:00',
+  kapasitas_harian integer not null default 50,
+  satuan_kapasitas text not null default 'Porsi',
+  pengiriman_mode text not null default 'keduanya',
+  operasional_catatan text not null default '',
+  modal_awal numeric not null default 0,
+  untung_per_bulan numeric not null default 0,
+  bep_bulan integer not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+-- 8. TAHAP 4: LEGAL & PERIZINAN
+create table if not exists public.legal_documents (
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  doc_key text not null,
+  title text not null,
+  subtitle text not null default '',
+  prioritas text not null default 'Pendukung',
+  status text not null default 'Belum diajukan',
+  portal_url text default '',
+  portal_label text default '',
+  file_name text,
+  file_path text,
+  notes text default '',
+  steps jsonb,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, doc_key)
+);
+
+-- 9. TAHAP 5: PERSIAPAN BUKA
+create table if not exists public.persiapan_buka (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+-- 10. PETA PELUANG USAHA (seed master)
+create table if not exists public.opportunity_areas (
+  id text primary key,
+  name text not null,
+  region text not null,
+  category text not null,
+  kepadatan text not null,
+  kompetitor text not null,
+  potensi text not null,
+  peluang_title text not null,
+  peluang_desc text not null,
+  map_x integer not null default 50,
+  map_y integer not null default 50,
+  tips jsonb not null default '[]'::jsonb
+);
+
+-- 11. FORUM KOMUNITAS
+create table if not exists public.forum_threads (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  author_name text not null,
+  author_business text not null default 'Calon Wirausaha',
+  role_badge text not null default 'CALON PEMILIK',
+  category text not null default 'Umum',
+  content text not null,
+  tags jsonb not null default '[]'::jsonb,
+  media_urls jsonb not null default '[]'::jsonb,
+  link_url text,
+  likes_count integer not null default 0,
+  comments_count integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.forum_poll_options (
+  id uuid primary key default gen_random_uuid(),
+  thread_id uuid not null references public.forum_threads(id) on delete cascade,
+  label text not null,
+  votes integer not null default 0
+);
+
+create table if not exists public.forum_poll_votes (
+  thread_id uuid not null references public.forum_threads(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  option_id uuid not null references public.forum_poll_options(id) on delete cascade,
+  primary key (thread_id, user_id)
+);
+
+create table if not exists public.forum_likes (
+  thread_id uuid not null references public.forum_threads(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  primary key (thread_id, user_id)
+);
+
+create table if not exists public.forum_bookmarks (
+  thread_id uuid not null references public.forum_threads(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  primary key (thread_id, user_id)
+);
+
+create table if not exists public.forum_comments (
+  id uuid primary key default gen_random_uuid(),
+  thread_id uuid not null references public.forum_threads(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  author_name text not null,
+  author_role text not null default 'CALON PEMILIK',
+  content text not null,
+  created_at timestamptz not null default now()
+);
+
+-- 12. AI CHAT MESSAGES
+create table if not exists public.ai_chat_messages (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  role text not null check (role in ('user', 'bot')),
+  text text not null,
+  card jsonb,
+  created_at timestamptz not null default now()
+);
+
+-- 13. NOTIFICATIONS
+create table if not exists public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  title text not null,
+  body text not null,
+  read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+-- ============================================================
+-- ROW LEVEL SECURITY (RLS)
+-- Backend NestJS memakai service_role key untuk operasi tervalidasi JWT.
+-- Kebijakan RLS di bawah tetap melindungi akses langsung dari client.
+-- ============================================================
+alter table public.profiles enable row level security;
+alter table public.quiz_answers enable row level security;
+alter table public.roadmap_progress enable row level security;
+alter table public.ide_validasi enable row level security;
+alter table public.modal_plans enable row level security;
+alter table public.business_plans enable row level security;
+alter table public.legal_documents enable row level security;
+alter table public.persiapan_buka enable row level security;
+alter table public.ai_chat_messages enable row level security;
+alter table public.notifications enable row level security;
+alter table public.forum_threads enable row level security;
+alter table public.forum_comments enable row level security;
+alter table public.forum_likes enable row level security;
+alter table public.forum_bookmarks enable row level security;
+alter table public.forum_poll_options enable row level security;
+alter table public.forum_poll_votes enable row level security;
+alter table public.business_recommendations enable row level security;
+alter table public.opportunity_areas enable row level security;
+
+-- Public read master data
+create policy "Public read recommendations" on public.business_recommendations for select using (true);
+create policy "Public read opportunities" on public.opportunity_areas for select using (true);
+create policy "Public read forum threads" on public.forum_threads for select using (true);
+create policy "Public read forum comments" on public.forum_comments for select using (true);
+create policy "Public read poll options" on public.forum_poll_options for select using (true);
+
+-- Owner-only policies
+create policy "Own profile" on public.profiles for all using (auth.uid() = id);
+create policy "Own quiz" on public.quiz_answers for all using (auth.uid() = user_id);
+create policy "Own roadmap" on public.roadmap_progress for all using (auth.uid() = user_id);
+create policy "Own ide" on public.ide_validasi for all using (auth.uid() = user_id);
+create policy "Own modal" on public.modal_plans for all using (auth.uid() = user_id);
+create policy "Own bplan" on public.business_plans for all using (auth.uid() = user_id);
+create policy "Own legal" on public.legal_documents for all using (auth.uid() = user_id);
+create policy "Own persiapan" on public.persiapan_buka for all using (auth.uid() = user_id);
+create policy "Own ai chat" on public.ai_chat_messages for all using (auth.uid() = user_id);
+create policy "Own notifications" on public.notifications for all using (auth.uid() = user_id);
+create policy "Own forum threads write" on public.forum_threads for insert with check (auth.uid() = user_id);
+create policy "Own forum threads delete" on public.forum_threads for delete using (auth.uid() = user_id);
+create policy "Own forum comments write" on public.forum_comments for insert with check (auth.uid() = user_id);
+create policy "Own forum likes" on public.forum_likes for all using (auth.uid() = user_id);
+create policy "Own forum bookmarks" on public.forum_bookmarks for all using (auth.uid() = user_id);
+create policy "Own poll votes" on public.forum_poll_votes for all using (auth.uid() = user_id);
+
+-- ============================================================
+-- SEED DATA AWAL
+-- ============================================================
+insert into public.business_recommendations (id, name, sector, match_score, summary, reasons, estimated_capital, estimated_bep, image_tone, is_top_pick)
+values
+  ('rec-katering', 'Katering Rumahan', 'Kuliner', 79,
+   'Bisnis makanan rumahan berbasis pre-order harian untuk pekerja kantor dan mahasiswa.',
+   '["Modal awal terjangkau (< Rp5 Juta)", "Sesuai alokasi waktu usaha yang dimiliki", "Potensi pasar di lingkungan perumahan tinggi"]'::jsonb,
+   'Rp 2–5 Juta', '± 4 Bulan', 'warning', true),
+  ('rec-kelontong', 'Toko Kelontong Digital', 'Jasa & Retail', 67,
+   'Menjual kebutuhan harian warga sekitar dengan pemesanan cepat melalui WhatsApp.',
+   '["Permintaan stabil setiap hari", "Bisa dimulai dari garasi rumah", "Perputaran stok mudah dipantau"]'::jsonb,
+   'Rp 3–8 Juta', '± 6 Bulan', 'primary', false),
+  ('rec-bakery', 'Bakery dari Rumah', 'Kuliner', 64,
+   'Roti dan kue homemade dengan sistem pre-order mingguan via Instagram & WhatsApp.',
+   '["Margin keuntungan cukup tinggi", "Cocok untuk sistem batch pre-order", "Minim risiko stok terbuang"]'::jsonb,
+   'Rp 2–6 Juta', '± 5 Bulan', 'pink', false)
+on conflict (id) do nothing;
+
+insert into public.opportunity_areas (id, name, region, category, kepadatan, kompetitor, potensi, peluang_title, peluang_desc, map_x, map_y, tips)
+values
+  ('area-buah-batu', 'Kecamatan Buah Batu', 'Bandung, Jawa Barat', 'Kuliner', 'Tinggi', 'Sedang', 'A+',
+   'Peluang: Cloud Kitchen', 'Pertumbuhan pesat pemesanan online di area kampus dan perkantoran sekitar Buah Batu.', 48, 50,
+   '["Fokus paket makan siang hemat Rp15rb–Rp25rb untuk mahasiswa & pekerja.", "Manfaatkan jam sibuk 11.30–13.30 dengan sistem pre-order H-1."]'::jsonb),
+  ('area-telkom', 'Kawasan Telkom University', 'Bojongsoang, Bandung', 'Kuliner', 'Tinggi', 'Tinggi', 'A',
+   'Peluang: Katering Kos Harian', 'Ribuan mahasiswa rantau mencari langganan makan sehat dan terjangkau.', 28, 32,
+   '["Tawarkan langganan mingguan agar arus kas stabil.", "Promosikan di grup komunitas mahasiswa dan kos-kosan."]'::jsonb),
+  ('area-ciwastra', 'Area Ciwastra & Margahayu', 'Bandung Timur', 'Jasa', 'Sedang', 'Rendah', 'A',
+   'Peluang: Laundry & Antar Jemput', 'Perumahan padat pekerja muda dengan kebutuhan jasa rumah tangga praktis.', 73, 62,
+   '["Sediakan layanan antar-jemput gratis radius 2 km.", "Gunakan WhatsApp Business untuk notifikasi pesanan otomatis."]'::jsonb),
+  ('area-dago', 'Koridor Dago Atas', 'Bandung Utara', 'Fashion', 'Tinggi', 'Sedang', 'B+',
+   'Peluang: Apparel Lokal & Aksesoris', 'Arus wisatawan akhir pekan tinggi dengan minat produk kreatif lokal.', 66, 28,
+   '["Tonjolkan cerita brand lokal dan foto produk dengan cahaya alami.", "Kolaborasi pop-up weekend bersama kedai kopi sekitar."]'::jsonb)
+on conflict (id) do nothing;
+
+-- ============================================================
+-- STORAGE BUCKETS (buat di Dashboard Supabase → Storage):
+-- 1. legal-proofs  (Private) — bukti NIB, NPWP, PIRT, Halal
+-- 2. forum-media   (Public)  — foto lampiran postingan forum
+-- ============================================================

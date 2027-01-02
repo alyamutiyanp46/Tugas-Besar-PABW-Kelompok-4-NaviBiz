@@ -1,0 +1,281 @@
+@import './fonts/plus-jakarta-sans/fonts.css';
+
+.nv-landing-page {
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: var(--color-bg-outer, #e5eaf2);
+}
+
+.nv-landing button {
+  cursor: pointer;
+  transition: transform 0.25s;
+}
+
+.nv-landing button:hover {
+  transform: translateY(-3px);
+}
+
+.nv-landing button:active {
+  transform: scale(0.96);
+}
+
+.nv-landing button:focus-visible {
+  outline: 2px solid #0a1024;
+  outline-offset: 3px;
+}
+
+.nv-landing .logo * {
+  transform-box: view-box;
+}
+
+.nv-landing .draw {
+  stroke-dasharray: 1;
+  animation: draw 7s linear infinite;
+}
+
+@keyframes draw {
+  0%,
+  8% {
+    stroke-dashoffset: 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1);
+  }
+  46%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.nv-landing .comet {
+  opacity: 0;
+  stroke-dasharray: 0.04 2;
+  animation: comet 7s linear infinite;
+}
+
+@keyframes comet {
+  0%,
+  8% {
+    stroke-dashoffset: 0.04;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1);
+  }
+  46% {
+    stroke-dashoffset: -0.96;
+    opacity: 1;
+  }
+  48%,
+  100% {
+    stroke-dashoffset: -0.96;
+    opacity: 0;
+  }
+}
+
+.nv-landing .pinDot {
+  opacity: 0;
+  transform-origin: 496px 448px;
+  animation: dot 7s ease-out infinite;
+}
+
+@keyframes dot {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  5% {
+    opacity: 1;
+    transform: scale(1.8);
+  }
+  9% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  20%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.nv-landing .arrow {
+  transform-origin: 575px 278px;
+  animation: arrow 7s infinite;
+}
+
+@keyframes arrow {
+  0%,
+  43% {
+    opacity: 0;
+    transform: translate(-55px, 55px) scale(0.2);
+    animation-timing-function: cubic-bezier(0.2, 1.7, 0.4, 1);
+  }
+  55%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.nv-landing .whole {
+  animation: whole 7s linear infinite;
+}
+
+@keyframes whole {
+  0%,
+  50% {
+    opacity: 0;
+  }
+  57%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.nv-landing .all {
+  animation: all 7s linear infinite;
+}
+
+@keyframes all {
+  0% {
+    opacity: 0;
+  }
+  5%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.nv-landing .logo {
+  animation: float 6s ease-in-out infinite;
+  filter: drop-shadow(0 14px 18px rgba(65, 107, 255, 0.35));
+}
+
+.nv-landing .chip {
+  animation: float 5s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.nv-landing .ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: ring 3.6s ease-out infinite;
+}
+
+@keyframes ring {
+  from {
+    transform: scale(0.2);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+.nv-landing .way {
+  stroke-dasharray: 2 12;
+  animation: way 1.4s linear infinite;
+}
+
+@keyframes way {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.nv-landing .nudge {
+  animation: nudge 1.6s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(3px, -3px);
+  }
+}
+
+.nv-landing .gleam {
+  animation: gleam 3.6s 1.5s ease-in-out infinite;
+}
+
+@keyframes gleam {
+  0% {
+    transform: translateX(0) skewX(-20deg);
+  }
+  45%,
+  100% {
+    transform: translateX(480px) skewX(-20deg);
+  }
+}
+
+.nv-landing .ch {
+  display: inline-block;
+  animation: glint 7s ease-in-out infinite;
+}
+
+@keyframes glint {
+  0%,
+  55%,
+  72%,
+  100% {
+    color: #323c8c;
+    transform: none;
+    text-shadow: none;
+  }
+  62% {
+    color: #5a48e6;
+    transform: translateY(-8px);
+    text-shadow: 0 8px 20px rgba(65, 107, 255, 0.5);
+  }
+}
+
+.nv-landing .in {
+  animation: in 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nv-landing .ch,
+  .nv-landing .nudge,
+  .nv-landing .gleam,
+  .nv-landing .logo,
+  .nv-landing .chip,
+  .nv-landing .ring,
+  .nv-landing .way,
+  .nv-landing .draw,
+  .nv-landing .comet,
+  .nv-landing .pinDot,
+  .nv-landing .arrow,
+  .nv-landing .whole,
+  .nv-landing .all,
+  .nv-landing .shine,
+  .nv-landing .in {
+    animation: none !important;
+  }
+}

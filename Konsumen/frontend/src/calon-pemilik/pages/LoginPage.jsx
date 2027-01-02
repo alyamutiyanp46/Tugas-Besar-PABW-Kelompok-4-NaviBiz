@@ -1,0 +1,169 @@
+import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Mail, Lock, Store } from 'lucide-react';
+import { AppContainer, PageHeader, Button, Input, Modal } from '../shared/components/index.js';
+import { useAuth } from '../shared/auth/AuthContext.jsx';
+
+export function LoginPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetSent, setResetSent] = useState(false);
+
+  const validate = () => {
+    const next = {};
+    if (!email.trim()) {
+      next.email = 'Alamat email wajib diisi.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      next.email = 'Format alamat email tidak valid.';
+    }
+    if (!password) {
+      next.password = 'Password wajib diisi.';
+    } else if (password.length < 6) {
+      next.password = 'Password minimal 6 karakter.';
+    }
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setServerError('');
+    if (!validate()) return;
+
+    setLoading(true);
+    try {
+      await login({ email: email.trim(), password });
+      const target = location.state?.from || '/dashboard';
+      navigate(target, { replace: true });
+    } catch (err) {
+      setServerError(err?.message || 'Gagal masuk. Silakan coba lagi.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <AppContainer white>
+      <PageHeader transparent onBack={() => navigate('/pilih-peran')} />
+      <div className="auth-body">
+        <div className="auth-brand-row">
+          <span className="auth-brand-icon" aria-hidden="true">
+            <Store size={22} strokeWidth={2.2} />
+          </span>
+          <span className="auth-brand-name">
+            Navi<span>Biz</span>
+          </span>
+        </div>
+
+        <div className="auth-heading auth-heading--left">
+          <h1 className="auth-title">Masuk ke Akun</h1>
+          <p className="auth-subtitle">Kelola rencana bisnis Anda dimanapun, kapanpun.</p>
+        </div>
+
+        <form className="auth-form" onSubmit={handleSubmit} noValidate>
+          <Input
+            label="Alamat Email"
+            type="email"
+            placeholder="email@toko.com"
+            leftIcon={<Mail size={18} />}
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setErrors((prev) => ({ ...prev, email: '' }));
+            }}
+            error={errors.email}
+          />
+
+          <div>
+            <Input
+              label="Password"
+              type="password"
+              required
+              placeholder="Minimal 8 karakter"
+              leftIcon={<Lock size={18} />}
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setErrors((prev) => ({ ...prev, password: '' }));
+              }}
+              error={errors.password}
+            />
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 6 }}>
+              <button
+                type="button"
+                className="auth-link"
+                style={{ fontSize: 'var(--text-xs)' }}
+                onClick={() => {
+                  setForgotOpen(true);
+                  setResetSent(false);
+                }}
+              >
+                Lupa password?
+              </button>
+            </div>
+          </div>
+
+          {serverError && (
+            <div className="auth-error-banner" role="alert">
+              {serverError}
+            </div>
+          )}
+
+          <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
+            Masuk
+          </Button>
+        </form>
+
+        <p className="auth-switch">
+          Belum punya akun?{' '}
+          <button type="button" className="auth-link" onClick={() => navigate('/register')}>
+            Daftar Sekarang
+          </button>
+        </p>
+      </div>
+
+      <Modal open={forgotOpen} onClose={() => setForgotOpen(false)} title="Reset Password">
+        {resetSent ? (
+          <div className="stack-3">
+            <p className="text-sm m-0" style={{ color: 'var(--color-text-secondary)' }}>
+              Tautan reset password (simulasi) telah dikirim ke <strong>{resetEmail}</strong>.
+            </p>
+            <Button variant="primary" fullWidth onClick={() => setForgotOpen(false)}>
+              Mengerti
+            </Button>
+          </div>
+        ) : (
+          <div className="stack-4">
+            <p className="text-sm m-0" style={{ color: 'var(--color-text-tertiary)' }}>
+              Masukkan email terdaftar untuk menerima tautan pemulihan kata sandi.
+            </p>
+            <Input
+              label="Alamat Email"
+              type="email"
+              placeholder="email@toko.com"
+              value={resetEmail}
+              onChange={(e) => setResetEmail(e.target.value)}
+            />
+            <Button
+              variant="primary"
+              fullWidth
+              disabled={!resetEmail.trim()}
+              onClick={() => setResetSent(true)}
+            >
+              Kirim Tautan Reset
+            </Button>
+          </div>
+        )}
+      </Modal>
+    </AppContainer>
+  );
+}

@@ -1,0 +1,220 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum StaffRole {
+  admin
+  pemerintah
+}
+
+enum UserRole {
+  pemilik_umkm
+  calon_pemilik_umkm
+  konsumen
+}
+
+enum UserStatus {
+  pending
+  verified
+  suspended
+}
+
+enum ContentType {
+  training
+  program
+}
+
+enum LegalDocType {
+  nib
+  npwp
+  rekening
+}
+
+enum LegalDocStatus {
+  pending
+  verified
+  rejected
+}
+
+enum ReportRole {
+  pemilik_umkm
+  calon_pemilik_umkm
+  konsumen
+}
+
+enum ReportCategory {
+  bug
+  complaint
+  suggestion
+  other
+}
+
+enum ReportStatus {
+  new
+  in_review
+  resolved
+  rejected
+}
+
+model Profile {
+  id        String        @id @db.Uuid
+  name      String
+  email     String        @unique
+  role      StaffRole     @default(admin)
+  createdAt DateTime      @default(now()) @map("created_at")
+
+  @@map("profiles")
+}
+
+model User {
+  id           String     @id @default(uuid()) @db.Uuid
+  name         String
+  role         UserRole   @default(pemilik_umkm)
+  businessName String     @map("business_name")
+  category     String
+  city         String
+  phone        String
+  email        String     @unique
+  status       UserStatus @default(pending)
+  joinedAt     DateTime   @default(now()) @map("joined_at")
+  productCount Int        @default(0) @map("product_count")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  legalDocuments BusinessLegalDocument[]
+
+  @@map("users")
+}
+
+model BusinessLegalDocument {
+  id         String         @id @default(uuid()) @db.Uuid
+  userId     String         @map("user_id") @db.Uuid
+  type       LegalDocType
+  number     String
+  bankName   String?        @map("bank_name")
+  holderName String?        @map("holder_name")
+  fileName   String?        @map("file_name")
+  filePath   String?        @map("file_path")
+  status     LegalDocStatus @default(pending)
+  note       String?
+  reviewedBy String?        @map("reviewed_by") @db.Uuid
+  reviewedAt DateTime?      @map("reviewed_at")
+  createdAt  DateTime       @default(now()) @map("created_at")
+  updatedAt  DateTime       @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type])
+  @@index([status])
+  @@map("business_legal_documents")
+}
+
+model Training {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  description String
+  eventDate   DateTime @map("event_date") @db.Date
+  createdBy   String?  @map("created_by") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("trainings")
+}
+
+model Program {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  description String
+  createdBy   String?  @map("created_by") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("programs")
+}
+
+model Announcement {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  description String
+  imageUrl    String?  @map("image_url")
+  createdBy   String?  @map("created_by") @db.Uuid
+  publishedAt DateTime @default(now()) @map("published_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("announcements")
+}
+
+model ServiceInfo {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  description String
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("service_infos")
+}
+
+model Access {
+  id          String      @id @default(uuid()) @db.Uuid
+  contentType ContentType @map("content_type")
+  contentId   String      @map("content_id") @db.Uuid
+  userId      String      @map("user_id") @db.Uuid
+  accessedAt  DateTime    @default(now()) @map("accessed_at")
+
+  @@unique([contentType, contentId, userId])
+  @@index([contentType, contentId])
+  @@map("accesses")
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String?  @map("actor_id") @db.Uuid
+  action    String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("activity_logs")
+}
+
+model UserSettings {
+  userId             String  @id @map("user_id") @db.Uuid
+  notifyVerification Boolean @default(true) @map("notify_verification")
+  notifyReports      Boolean @default(true) @map("notify_reports")
+  notifyEmail        Boolean @default(false) @map("notify_email")
+  twoFactor          Boolean @default(false) @map("two_factor")
+
+  @@map("user_settings")
+}
+
+/// Laporan bug/keluhan dari 3 role (pemilik, calon pemilik, konsumen).
+/// Dibaca Admin lewat /api/admin/reports/inbox dan Pemerintah lewat
+/// /api/government/reports/inbox (hanya laporan role pemilik_umkm).
+model UserReport {
+  id            String         @id @default(uuid()) @db.Uuid
+  reporterRole  ReportRole     @map("reporter_role")
+  reporterName  String         @map("reporter_name")
+  reporterEmail String         @map("reporter_email")
+  reporterPhone String?        @map("reporter_phone")
+  category      ReportCategory @default(other)
+  subject       String
+  message       String
+  pageUrl       String?        @map("page_url")
+  status        ReportStatus   @default(new)
+  adminNote     String?        @map("admin_note")
+  handledBy     String?        @map("handled_by") @db.Uuid
+  handledAt     DateTime?      @map("handled_at")
+  emailStatus   String         @default("pending") @map("email_status")
+  emailError    String?        @map("email_error")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([reporterRole])
+  @@index([createdAt])
+  @@map("user_reports")
+}

@@ -1,0 +1,117 @@
+/* ============================================================
+   NaviBiz Design Tokens — FIGMA ALYA
+   Palette biru (#2563EB), latar slate lembut, tipografi Poppins.
+   ============================================================ */
+:root {
+  /* ---- Brand & semantic colors ---- */
+  --color-primary: #2563eb;
+  --color-primary-strong: #1d4ed8;
+  --color-primary-light: #3b82f6;
+  --color-primary-container: #eff6ff;
+  --color-primary-container-strong: #dbeafe;
+  --color-on-primary: #ffffff;
+
+  /* Aksen lembut (pengganti cyan pada desain lama) */
+  --color-accent: #dbeafe;
+  --color-accent-strong: #bfdbfe;
+  --color-accent-soft: #eff6ff;
+  --color-on-accent: #1d4ed8;
+  --color-on-accent-deep: #1e3a8a;
+
+  --color-teal: #059669;
+  --color-teal-dark: #10b981;
+  --color-success: #10b981;
+  --color-success-container: #d1fae5;
+
+  --color-warning: #f59e0b;
+  --color-warning-container: #fef3c7;
+
+  --color-purple: #7c3aed;
+  --color-purple-dark: #6d28d9;
+  --color-purple-container: #ede9fe;
+  --color-purple-container-strong: #ddd6fe;
+
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+  --color-surface-variant: #f1f5f9;
+  --color-chip: #f1f5f9;
+
+  --color-border: #e2e8f0;
+  --color-border-subtle: #eef2f6;
+  --color-border-light: #f1f5f9;
+
+  --color-text: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #94a3b8;
+  --color-placeholder: #94a3b8;
+
+  --color-error: #ef4444;
+  --color-error-container: #fee2e2;
+  --color-star: #f59e0b;
+
+  /* ---- Gradients ---- */
+  --gradient-primary: linear-gradient(135deg, #1d4ed8 0%, #2563eb 52%, #3b82f6 100%);
+  --gradient-hero: linear-gradient(150deg, #1e40af 0%, #2563eb 48%, #3b82f6 100%);
+  --gradient-soft: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+
+  /* ---- Typography (Poppins — FIGMA ALYA) ---- */
+  --font-sans: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 28px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+
+  /* ---- Spacing (4pt) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --page-x: 20px;
+
+  /* ---- Radius ---- */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 28px;
+  --radius-pill: 999px;
+
+  /* ---- Elevation ---- */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 10px 28px rgba(37, 99, 235, 0.28);
+  --shadow-primary: 0 8px 20px rgba(37, 99, 235, 0.26);
+  --shadow-nav: 0 -4px 20px rgba(15, 23, 42, 0.06);
+
+  /* ---- Layout & a11y ---- */
+  --app-max-width: 390px;
+  --header-height: 60px;
+  --bottom-nav-height: 74px;
+  --tap-min: 44px;
+
+  /* ---- Z-index ---- */
+  --z-header: 20;
+  --z-nav: 30;
+  --z-fab: 35;
+  --z-sheet: 60;
+  --z-toast: 80;
+}
