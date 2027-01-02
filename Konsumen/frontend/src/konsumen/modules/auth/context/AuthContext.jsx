@@ -2,6 +2,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { authService } from '../services/authService';
 import { ApiError } from '../../../shared/services/api';
 import { resetLocationPrompt } from '../../../shared/hooks/useLocationPrompt';
+import {
+    AUTH_TIME_KEY,
+    clearPortalHandoff,
+    isSessionInvalidated,
+    markSignedOut,
+    redirectToPortalLogin,
+} from '../portalHandoff';
 const STORAGE_KEY = 'navibiz.session';
 const AuthContext = createContext(null);
 function readStoredSession() {
@@ -12,6 +19,11 @@ function readStoredSession() {
         const parsed = JSON.parse(raw);
         if (!parsed?.user?.id)
             return null;
+        if (isSessionInvalidated()) {
+            window.localStorage.removeItem(STORAGE_KEY);
+            window.localStorage.removeItem(AUTH_TIME_KEY);
+            return null;
+        }
         return parsed;
     }
     catch {
@@ -24,8 +36,10 @@ export function AuthProvider({ children }) {
     const persist = useCallback((session) => {
         if (session)
             window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-        else
+        else {
             window.localStorage.removeItem(STORAGE_KEY);
+            window.localStorage.removeItem(AUTH_TIME_KEY);
+        }
         setUserState(session?.user ?? null);
     }, []);
     useEffect(() => {
@@ -49,21 +63,29 @@ export function AuthProvider({ children }) {
     const login = useCallback(async (input) => {
         const session = await authService.login(input);
         persist(session);
+        window.localStorage.setItem(AUTH_TIME_KEY, String(Date.now()));
         resetLocationPrompt();
         return session.user;
     }, [persist]);
     const register = useCallback(async (input) => {
         const session = await authService.register(input);
         persist(session);
+        window.localStorage.setItem(AUTH_TIME_KEY, String(Date.now()));
         resetLocationPrompt();
         return session.user;
     }, [persist]);
     const logout = useCallback(async () => {
         try {
-            await authService.logout();
+            await Promise.race([
+                authService.logout().catch(() => { }),
+                new Promise((resolve) => window.setTimeout(resolve, 1200)),
+            ]);
         }
         finally {
             persist(null);
+            clearPortalHandoff();
+            markSignedOut();
+            redirectToPortalLogin();
         }
     }, [persist]);
     const refreshUser = useCallback(async () => {

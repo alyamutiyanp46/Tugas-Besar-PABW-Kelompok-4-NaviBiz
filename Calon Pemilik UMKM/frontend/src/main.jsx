@@ -6,6 +6,11 @@ import { consumePortalHandoff } from './shared/auth/portalHandoff.js';
 
 consumePortalHandoff();
 
+// Setelah logout, jangan biarkan tombol back menampilkan halaman dari bfcache.
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) window.location.reload();
+});
+
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <App />

@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo.jsx';
 import api from '../services/api.js';
+import { saveSession } from '../services/portalHandoff.js';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -29,12 +30,11 @@ export default function Login() {
       });
       const result = response.data?.data || response.data;
       if (!result?.accessToken || !result?.user) throw new Error('Backend tidak mengembalikan sesi login.');
-      localStorage.setItem('navibiz_token', result.accessToken);
-      localStorage.setItem('navibiz_user', JSON.stringify({
+      saveSession(result.accessToken, {
         ...result.user,
         full_name: result.user.full_name || result.user.name || '',
         whatsapp_number: result.user.whatsapp_number || result.user.phone || '',
-      }));
+      });
       navigate('/dashboard', { replace: true });
     } catch (err) {
       const message = err.response?.data?.message;

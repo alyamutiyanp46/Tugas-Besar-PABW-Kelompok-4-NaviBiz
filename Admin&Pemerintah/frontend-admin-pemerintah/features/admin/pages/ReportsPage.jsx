@@ -18,7 +18,7 @@ export default function ReportsPage() {
 
   return (
     <>
-      <Header title="Laporan" subtitle="Pendaftaran dan verifikasi akun" />
+      <Header title="Statistik Pendaftaran" subtitle="Pendaftaran dan verifikasi akun" />
       <Page>
         <h2 className="sr-only">Ringkasan laporan</h2>
         <div className="space-y-5">

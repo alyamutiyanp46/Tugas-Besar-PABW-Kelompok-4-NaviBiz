@@ -2,14 +2,13 @@ import React from 'react';
 import { ArrowLeft, LogOut } from 'lucide-react';
 import BrandLogo from './BrandLogo.jsx';
 import { useNavigate } from 'react-router-dom';
+import { logoutToPortal } from '../services/portalHandoff.js';
 
 export default function Header({ title, subtitle, showBack = false, showLogout = false }) {
   const navigate = useNavigate();
 
   const logout = () => {
-    localStorage.removeItem('navibiz_token');
-    localStorage.removeItem('navibiz_user');
-    navigate('/login', { replace: true });
+    logoutToPortal();
   };
 
   return (

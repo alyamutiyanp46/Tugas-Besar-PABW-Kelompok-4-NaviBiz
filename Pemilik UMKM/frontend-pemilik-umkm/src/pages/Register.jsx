@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, User, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import api from '../services/api.js';
+import { saveSession } from '../services/portalHandoff.js';
 
 export default function Register() {
   const navigate = useNavigate();
@@ -59,14 +60,13 @@ export default function Register() {
         throw new Error('Supabase meminta konfirmasi email. Untuk uji lokal, matikan Confirm email di Authentication → Sign In / Providers → Email, lalu daftar ulang.');
       }
       const user = result.user || {};
-      localStorage.setItem('navibiz_token', result.accessToken);
-      localStorage.setItem('navibiz_user', JSON.stringify({
+      saveSession(result.accessToken, {
         ...user,
         kabupaten_kota: form.kabupaten_kota.trim(),
         kecamatan: form.kecamatan.trim(),
         full_name: user.full_name || user.name || form.full_name.trim(),
         whatsapp_number: user.whatsapp_number || user.phone || form.whatsapp_number.trim(),
-      }));
+      });
       navigate('/setup-store', { replace: true });
     } catch (err) {
       const apiMessage = err.response?.data?.message;

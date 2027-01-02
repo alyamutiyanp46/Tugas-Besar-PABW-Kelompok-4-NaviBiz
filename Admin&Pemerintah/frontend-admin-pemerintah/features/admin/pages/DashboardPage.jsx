@@ -9,7 +9,7 @@ import { adminService } from '../../../services/adminService'
 const QUICK = [
   { to: '/admin/pengguna?status=pending', label: 'Verifikasi', icon: UserCheck },
   { to: '/admin/umkm', label: 'Data UMKM', icon: Store },
-  { to: '/admin/laporan', label: 'Laporan', icon: FileBarChart },
+  { to: '/admin/laporan', label: 'Statistik Pendaftaran', icon: FileBarChart },
   { to: '/admin/layanan', label: 'Info Layanan', icon: Info },
   { to: '/admin/aktivitas', label: 'Aktivitas', icon: ScrollText },
   { to: '/admin/akun', label: 'Akun', icon: Megaphone },
@@ -34,7 +34,7 @@ export default function DashboardPage() {
                   <p className="mt-1 text-sm text-ink-soft">Pantau aktivitas pengguna dan UMKM NaviBiz.</p>
                 </div>
                 <Link to="/admin/laporan" className="inline-flex w-full items-center justify-center gap-2 rounded-pill bg-primary px-6 py-3 text-sm font-bold text-primary-ink shadow-card transition-colors hover:bg-primary-dark md:w-auto">
-                  <FileBarChart size={18} /> Lihat Laporan
+                  <FileBarChart size={18} /> Lihat Statistik Pendaftaran
                 </Link>
               </div>
 

@@ -7,8 +7,8 @@ const ADMIN_NAV = [
   { to: '/admin', label: 'Dashboard', icon: Home, end: true, group: 'Utama' },
   { to: '/admin/pengguna', label: 'Pengguna', icon: Users, group: 'Utama' },
   { to: '/admin/umkm', label: 'Data UMKM', icon: Store, group: 'Utama' },
-  { to: '/admin/laporan', label: 'Laporan', icon: BarChart3, group: 'Laporan' },
-  { to: '/admin/laporan-masuk', label: 'Laporan Masuk', icon: Inbox, group: 'Laporan' },
+  { to: '/admin/laporan', label: 'Statistik Pendaftaran', icon: BarChart3, group: 'Laporan' },
+  { to: '/admin/laporan-masuk', label: 'Laporan Masalah', icon: Inbox, group: 'Laporan' },
   { to: '/admin/aktivitas', label: 'Aktivitas', icon: ScrollText, group: 'Laporan' },
   { to: '/admin/layanan', label: 'Info Layanan', icon: Info, group: 'Pengaturan' },
   { to: '/admin/akun', label: 'Akun', icon: User, group: 'Pengaturan' },
@@ -21,7 +21,7 @@ const GOVERNMENT_NAV = [
   { to: '/pemerintah/pembinaan', label: 'Pembinaan', icon: ClipboardList, group: 'Program UMKM' },
   { to: '/pemerintah/pengumuman', label: 'Pengumuman', icon: Megaphone, group: 'Program UMKM' },
   { to: '/pemerintah/monitoring', label: 'Monitoring', icon: Eye, group: 'Program UMKM' },
-  { to: '/pemerintah/laporan-masuk', label: 'Laporan UMKM', icon: Inbox, group: 'Laporan' },
+  { to: '/pemerintah/laporan-masuk', label: 'Laporan Masalah UMKM', icon: Inbox, group: 'Laporan' },
   { to: '/pemerintah/akun', label: 'Akun', icon: User, group: 'Pengaturan' },
 ]
 

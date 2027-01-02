@@ -4,6 +4,7 @@ import { Package, ReceiptText, ShoppingCart, Plus, RefreshCw, BarChart2, Bell, S
 import api from '../services/api.js';
 import BottomNav from '../components/BottomNav.jsx';
 import NaviBotWidget from '../components/NaviBotWidget.jsx';
+import { logoutToPortal } from '../services/portalHandoff.js';
 
 const rupiah = (value) => `Rp ${Number(value || 0).toLocaleString('id-ID')}`;
 const dataOf = (response) => response?.data?.data ?? response?.data ?? {};
@@ -31,9 +32,7 @@ export default function Dashboard() {
       setError('');
     } catch (err) {
       if (err.response?.status === 401) {
-        localStorage.removeItem('navibiz_token');
-        localStorage.removeItem('navibiz_user');
-        navigate('/login', { replace: true });
+        logoutToPortal();
         return;
       }
       const message = err.response?.data?.message;

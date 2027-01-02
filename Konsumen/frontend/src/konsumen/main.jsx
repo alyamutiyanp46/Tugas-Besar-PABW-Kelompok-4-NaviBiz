@@ -46,6 +46,11 @@ function prepareRecoveryRedirect() {
 prepareRecoveryRedirect();
 consumePortalHandoff();
 
+// Setelah logout, jangan biarkan tombol back menampilkan halaman dari bfcache.
+window.addEventListener('pageshow', (event) => {
+    if (event.persisted) window.location.reload();
+});
+
 createRoot(document.getElementById('root')).render(<StrictMode>
     <HashRouter>
       <App />

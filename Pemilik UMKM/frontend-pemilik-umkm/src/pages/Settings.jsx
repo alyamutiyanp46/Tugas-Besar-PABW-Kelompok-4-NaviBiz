@@ -7,6 +7,7 @@ import {
 import BottomNav from '../components/BottomNav';
 import PageShell from '../components/PageShell.jsx';
 import { sendReport } from '../services/reportService.js';
+import { logoutToPortal } from '../services/portalHandoff.js';
 import '../styles/settings.css';
 
 const REPORT_CATEGORIES = [
@@ -121,10 +122,7 @@ export default function Settings() {
   };
 
   const logout = () => {
-    localStorage.removeItem('navibiz_token');
-    localStorage.removeItem('navibiz_user');
-    setConfirmLogout(false);
-    navigate('/login', { replace: true });
+    logoutToPortal();
   };
 
   const faqs = [

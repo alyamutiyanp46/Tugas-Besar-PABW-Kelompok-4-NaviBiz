@@ -1,6 +1,7 @@
 import React from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import PortalRedirect from './components/PortalRedirect.jsx';
+import { clearAuthSession, isSessionInvalidated } from './services/portalHandoff.js';
 import Register from './pages/Register.jsx';
 import RegisterSuccess from './pages/RegisterSuccess.jsx';
 import SetupStore from './pages/SetupStore.jsx';
@@ -25,6 +26,10 @@ import Settings from './pages/Settings.jsx';
 
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem('navibiz_token');
+  if (token && isSessionInvalidated()) {
+    clearAuthSession();
+    return <PortalRedirect to="/login" />;
+  }
   return token ? children : <PortalRedirect to="/login" />;
 }
 

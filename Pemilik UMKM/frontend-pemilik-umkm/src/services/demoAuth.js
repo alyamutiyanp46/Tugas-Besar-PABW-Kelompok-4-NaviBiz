@@ -1,3 +1,5 @@
+import { saveSession } from './portalHandoff.js';
+
 const ACCOUNTS_KEY = 'navibiz_demo_accounts';
 
 const readAccounts = () => {
@@ -18,8 +20,7 @@ const createSession = (account) => {
     phone: account.whatsapp_number,
     whatsapp_number: account.whatsapp_number,
   };
-  localStorage.setItem('navibiz_token', `demo-${account.id}`);
-  localStorage.setItem('navibiz_user', JSON.stringify(user));
+  saveSession(`demo-${account.id}`, user);
   return user;
 };
 

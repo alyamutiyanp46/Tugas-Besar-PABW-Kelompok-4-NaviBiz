@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Megaphone, LogOut, ChevronRight, HelpCircle, ShieldCheck } from 'lucide-react'
 import { Header, Page, Card, Toggle, Button, Input, Textarea, BottomSheet, FileUpload, AsyncView } from '../../../shared/components'
 import { useAuth } from '../../../shared/auth/AuthContext'
@@ -15,7 +14,6 @@ const SETTINGS = [
 
 export default function AccountPage() {
   const { user, logout } = useAuth()
-  const navigate = useNavigate()
   const state = useAsync(() => adminService.getSettings())
   const [overrides, setOverrides] = useState({})
   const [sheet, setSheet] = useState(false)
@@ -114,7 +112,7 @@ export default function AccountPage() {
           </div>
 
           <div className="border-t border-line pt-4">
-            <Button variant="danger" full={false} onClick={() => { logout(); navigate('/login') }}><LogOut size={18} />Keluar Akun</Button>
+            <Button variant="danger" full={false} onClick={logout}><LogOut size={18} />Keluar Akun</Button>
           </div>
         </div>
         <BottomSheet open={sheet} title="Buat Pengumuman" onClose={() => setSheet(false)}>

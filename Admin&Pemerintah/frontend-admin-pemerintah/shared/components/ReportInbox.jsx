@@ -74,7 +74,7 @@ export default function ReportInbox({ scope = 'admin' }) {
   return (
     <>
       <Header
-        title={isGov ? 'Laporan UMKM' : 'Laporan Masuk'}
+        title={isGov ? 'Laporan Masalah UMKM' : 'Laporan Masalah'}
         subtitle={isGov ? 'Keluhan dan bug dari Pemilik UMKM' : 'Keluhan, bug, dan saran dari 3 role'}
       />
       <Page>

@@ -33,7 +33,6 @@ export function ResetQuizModal({ open, onClose, onConfirmed }) {
   const handleSwitchAccount = async () => {
     onClose?.();
     await logout();
-    navigate('/login', { replace: true });
   };
 
   return (

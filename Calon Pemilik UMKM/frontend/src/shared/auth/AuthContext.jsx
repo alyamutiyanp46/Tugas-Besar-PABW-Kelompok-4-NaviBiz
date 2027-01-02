@@ -1,6 +1,12 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { calonPemilikService } from '../../services/calonPemilikService.js';
-import { getAccessToken } from '../../services/apiClient.js';
+import { getAccessToken, setAccessToken } from '../../services/apiClient.js';
+import {
+  clearPortalHandoff,
+  isSessionInvalidated,
+  markSignedOut,
+  redirectToPortalLogin,
+} from './session.js';
 
 const AuthContext = createContext(null);
 
@@ -10,6 +16,12 @@ export function AuthProvider({ children }) {
   const [initializing, setInitializing] = useState(true);
 
   useEffect(() => {
+    if (isSessionInvalidated()) {
+      setAccessToken('');
+      setInitializing(false);
+      return;
+    }
+
     const token = getAccessToken();
     if (!token) {
       setInitializing(false);
@@ -50,11 +62,24 @@ export function AuthProvider({ children }) {
     return session;
   }, []);
 
-  const logout = useCallback(async () => {
-    await calonPemilikService.logout();
-    setUser(null);
-    setIsAuthenticated(false);
+  const clearSession = useCallback(async () => {
+    try {
+      await calonPemilikService.logout();
+    } catch {
+      setAccessToken('');
+    } finally {
+      setAccessToken('');
+      setUser(null);
+      setIsAuthenticated(false);
+    }
   }, []);
+
+  const logout = useCallback(async () => {
+    await clearSession();
+    clearPortalHandoff();
+    markSignedOut();
+    redirectToPortalLogin();
+  }, [clearSession]);
 
   const refreshProfile = useCallback(async () => {
     const profile = await calonPemilikService.getProfile();
@@ -72,6 +97,7 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
+        clearSession,
         refreshProfile,
         setUser,
       }}

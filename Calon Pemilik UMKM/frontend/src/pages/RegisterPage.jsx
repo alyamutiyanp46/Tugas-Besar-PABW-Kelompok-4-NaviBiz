@@ -13,7 +13,7 @@ function getStrength(password) {
 
 export function RegisterPage() {
   const navigate = useNavigate();
-  const { register, logout } = useAuth();
+  const { register, clearSession } = useAuth();
   const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', confirm: '', address: '', district: '', city: '' });
   const [agree, setAgree] = useState(false);
   const [errors, setErrors] = useState({});
@@ -58,7 +58,7 @@ export function RegisterPage() {
         district: form.district.trim(),
         city: form.city.trim(),
       });
-      await logout();
+      await clearSession();
       setSuccessOpen(true);
     } catch (err) {
       setServerError(err?.message || 'Registrasi gagal.');

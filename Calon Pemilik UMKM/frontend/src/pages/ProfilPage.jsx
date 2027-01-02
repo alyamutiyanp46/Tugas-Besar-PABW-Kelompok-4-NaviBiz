@@ -85,12 +85,7 @@ export function ProfilPage() {
   };
 
   const handleLogout = async () => {
-    try {
-      await logout();
-    } finally {
-      // Muat ulang ke halaman awal, supaya tidak dialihkan ke /login
-      window.location.replace('/');
-    }
+    await logout();
   };
 
   return (

@@ -1,16 +1,9 @@
-import { useNavigate } from 'react-router-dom'
 import { LogOut } from 'lucide-react'
 import { Badge, Button, Card, Header, Page } from '../../../shared/components'
 import { useAuth } from '../../../shared/auth/AuthContext'
 
 export default function GovernmentAccountPage() {
   const { user, logout } = useAuth()
-  const navigate = useNavigate()
-
-  const leave = () => {
-    logout()
-    navigate('/login')
-  }
 
   return (
     <>
@@ -50,7 +43,7 @@ export default function GovernmentAccountPage() {
           </section>
 
           <div className="border-t border-line pt-4">
-            <Button variant="danger" full={false} onClick={leave}><LogOut size={18} />Keluar Akun</Button>
+            <Button variant="danger" full={false} onClick={logout}><LogOut size={18} />Keluar Akun</Button>
           </div>
         </div>
       </Page>

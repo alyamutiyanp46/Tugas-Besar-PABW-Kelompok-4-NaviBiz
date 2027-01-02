@@ -4,18 +4,27 @@
  * Tidak ada secret / API key / Supabase service key di frontend.
  */
 
+import {
+  AUTH_TIME_KEY,
+  TOKEN_STORAGE_KEY,
+  redirectToPortalLogin,
+} from '../shared/auth/session.js';
+
 export const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false' || !API_BASE_URL;
-
-const TOKEN_STORAGE_KEY = 'navibiz_access_token';
 
 export function getAccessToken() {
   return localStorage.getItem(TOKEN_STORAGE_KEY) || '';
 }
 
 export function setAccessToken(token) {
-  if (token) localStorage.setItem(TOKEN_STORAGE_KEY, token);
-  else localStorage.removeItem(TOKEN_STORAGE_KEY);
+  if (token) {
+    localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    localStorage.setItem(AUTH_TIME_KEY, String(Date.now()));
+  } else {
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
+    localStorage.removeItem(AUTH_TIME_KEY);
+  }
 }
 
 export class ApiError extends Error {
@@ -77,7 +86,7 @@ export async function apiRequest(path, options = {}) {
     // Sesi hilang/tidak valid: hapus token lalu arahkan ke halaman login
     if (res.status === 401 && !path.startsWith('/auth/')) {
       setAccessToken('');
-      if (window.location.pathname !== '/login') window.location.replace('/login');
+      redirectToPortalLogin();
     }
 
     const message =

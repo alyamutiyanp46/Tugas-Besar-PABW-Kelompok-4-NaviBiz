@@ -1,13 +1,27 @@
 import { createContext, useContext, useState } from 'react'
 import { http, setAuthToken, USE_MOCK } from '../api/http'
+import { AUTH_TIME_KEY, clearPortalHandoff, isSessionInvalidated, markSignedOut, redirectToPortalLogin } from './portalHandoff'
 
 const AuthContext = createContext(null)
 const KEY = 'novbiz_session'
 
+function readStoredSession() {
+  try {
+    const session = JSON.parse(localStorage.getItem(KEY))
+    if (!session?.token) return null
+    if (isSessionInvalidated()) {
+      localStorage.removeItem(KEY)
+      localStorage.removeItem(AUTH_TIME_KEY)
+      return null
+    }
+    return session
+  } catch {
+    return null
+  }
+}
+
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null }
-  })
+  const [session, setSession] = useState(readStoredSession)
   if (session?.token) setAuthToken(session.token)
 
   const login = async ({ email, password, role }) => {
@@ -24,13 +38,18 @@ export function AuthProvider({ children }) {
       s = { token: res.token, user: res.user }
     }
     localStorage.setItem(KEY, JSON.stringify(s))
+    localStorage.setItem(AUTH_TIME_KEY, String(Date.now()))
     setAuthToken(s.token)
     setSession(s)
   }
   const logout = () => {
     localStorage.removeItem(KEY)
+    localStorage.removeItem(AUTH_TIME_KEY)
     setAuthToken(null)
     setSession(null)
+    clearPortalHandoff()
+    markSignedOut()
+    redirectToPortalLogin()
   }
 
   return <AuthContext.Provider value={{ user: session?.user ?? null, login, logout }}>{children}</AuthContext.Provider>

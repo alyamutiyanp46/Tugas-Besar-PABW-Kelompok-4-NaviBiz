@@ -25,13 +25,9 @@ export default function ProfilePage() {
         setLoggingOut(true);
         try {
             await logout();
-            setLogoutOpen(false);
-            navigate('/pilih-peran', { replace: true });
         }
         catch (error) {
             toast(getErrorMessage(error), 'error');
-        }
-        finally {
             setLoggingOut(false);
         }
     };

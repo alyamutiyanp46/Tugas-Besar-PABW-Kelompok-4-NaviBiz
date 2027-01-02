@@ -1,18 +1,6 @@
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../styles/landing.css';
-
-const CHIP_BASE = {
-  position: 'absolute',
-  padding: '8px 13px',
-  borderRadius: '20px',
-  background: '#FFFFFF',
-  boxShadow: '0 8px 20px rgba(49,87,224,.18)',
-  fontSize: '13px',
-  fontWeight: 700,
-  display: 'flex',
-  alignItems: 'center',
-  gap: '7px',
-};
 
 const CHIP_DOT = {
   width: '9px',
@@ -23,27 +11,27 @@ const CHIP_DOT = {
 export function SplashPage() {
   const navigate = useNavigate();
 
+  useEffect(() => {
+    const root = document.documentElement;
+    const { body } = document;
+    root.classList.add('nv-landing-locked');
+    body.classList.add('nv-landing-locked');
+
+    return () => {
+      root.classList.remove('nv-landing-locked');
+      body.classList.remove('nv-landing-locked');
+    };
+  }, []);
+
   return (
     <div className="nv-landing-page">
-      <div
-        className="nv-landing"
-        style={{
-          width: '390px',
-          height: '844px',
-          position: 'relative',
-          overflow: 'hidden',
-          background: '#E9EEFF',
-          color: '#0A1024',
-          fontFamily: "'Plus Jakarta Sans', sans-serif",
-        }}
-      >
+      <div className="nv-landing">
         <svg
+          className="nv-map"
           aria-hidden="true"
           viewBox="0 0 390 844"
-          width="390"
-          height="844"
+          preserveAspectRatio="xMidYMid slice"
           fill="none"
-          style={{ position: 'absolute', left: 0, top: 0 }}
         >
           <path
             d="M-20 620C110 560 240 700 420 590M-20 780L420 720M90 520L60 860M310 520L350 860"
@@ -102,50 +90,38 @@ export function SplashPage() {
 
         <div
           className="chip"
-          style={{ ...CHIP_BASE, left: '24px', top: '96px', animationDelay: '-0s' }}
+          style={{ left: '6.15%', top: '11.4%', animationDelay: '-0s' }}
         >
           <span style={{ ...CHIP_DOT, background: '#8B52FF' }} />
           Kuliner
         </div>
         <div
           className="chip"
-          style={{ ...CHIP_BASE, left: '284px', top: '150px', animationDelay: '-1.3s' }}
+          style={{ right: '9.2%', top: '17.8%', animationDelay: '-1.3s' }}
         >
           <span style={{ ...CHIP_DOT, background: '#14BFAF' }} />
           Kriya
         </div>
         <div
           className="chip"
-          style={{ ...CHIP_BASE, left: '20px', top: '370px', animationDelay: '-2.2s' }}
+          style={{ left: '5.1%', top: '43.8%', animationDelay: '-2.2s' }}
         >
           <span style={{ ...CHIP_DOT, background: '#416BFF' }} />
           Fashion
         </div>
         <div
           className="chip"
-          style={{ ...CHIP_BASE, left: '270px', top: '405px', animationDelay: '-3.1s' }}
+          style={{ right: '9%', top: '48%', animationDelay: '-3.1s' }}
         >
           <span style={{ ...CHIP_DOT, background: '#8B52FF' }} />
           Investor
         </div>
 
-        <div
-          className="logo"
-          style={{
-            position: 'absolute',
-            left: '110px',
-            top: '150px',
-            width: '170px',
-            height: '196px',
-          }}
-        >
+        <div className="logo nv-logo">
           <svg
             role="img"
             aria-label="Logo NaviBiz"
             viewBox="370 170 260 300"
-            width="170"
-            height="196"
-            style={{ display: 'block', overflow: 'visible' }}
           >
             <defs>
               <linearGradient
@@ -222,38 +198,10 @@ export function SplashPage() {
           </svg>
         </div>
 
-        <div
-          style={{
-            position: 'absolute',
-            left: '14px',
-            right: '14px',
-            bottom: '14px',
-            height: '286px',
-            boxSizing: 'border-box',
-            padding: '24px 22px',
-            borderRadius: '34px',
-            background:
-              'linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.38))',
-            WebkitBackdropFilter: 'blur(14px) saturate(1.5)',
-            backdropFilter: 'blur(14px) saturate(1.5)',
-            border: '1.5px solid rgba(255,255,255,.95)',
-            color: '#323C8C',
-            boxShadow: '0 18px 44px rgba(49,87,224,.18),inset 0 1px 0 #FFFFFF',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '10px',
-            textAlign: 'center',
-          }}
-        >
+        <div className="nv-card">
           <div
-            className="in"
-            style={{
-              fontSize: '48px',
-              lineHeight: 1.1,
-              fontWeight: 800,
-              letterSpacing: '-1.8px',
-              animationDelay: '.3s',
-            }}
+            className="nv-brand in"
+            style={{ animationDelay: '.3s' }}
           >
             <span className="ch">N</span>
             <span className="ch" style={{ animationDelay: '.1s' }}>
@@ -276,78 +224,28 @@ export function SplashPage() {
             </span>
           </div>
           <h1
-            className="in"
-            style={{
-              margin: 0,
-              fontSize: '22px',
-              lineHeight: 1.3,
-              fontWeight: 800,
-              animationDelay: '.5s',
-            }}
+            className="nv-tagline in"
+            style={{ animationDelay: '.5s' }}
           >
             Temukan arah bisnismu
           </h1>
           <p
-            className="in"
-            style={{
-              margin: 0,
-              fontSize: '15px',
-              lineHeight: 1.55,
-              fontWeight: 500,
-              color: '#454F80',
-              animationDelay: '.65s',
-            }}
+            className="nv-desc in"
+            style={{ animationDelay: '.65s' }}
           >
             Kelola UMKM dan temukan peluang investasi di Kabupaten Bandung.
           </p>
           <div
-            className="in"
-            style={{
-              marginTop: 'auto',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '10px',
-              animationDelay: '.8s',
-            }}
+            className="nv-cta-wrap in"
+            style={{ animationDelay: '.8s' }}
           >
             <button
               type="button"
-              className="cta"
+              className="cta nv-cta"
               onClick={() => navigate('/login')}
-              style={{
-                position: 'relative',
-                overflow: 'hidden',
-                width: '100%',
-                height: '58px',
-                padding: 0,
-                border: 0,
-                borderRadius: '29px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: 'linear-gradient(100deg,#7040E8,#3157E0)',
-                boxShadow: '0 10px 24px rgba(65,107,255,.32)',
-                color: '#FFFFFF',
-                font: "800 18px 'Plus Jakarta Sans',sans-serif",
-                letterSpacing: '-.3px',
-              }}
             >
               <span>Mulai Sekarang</span>
-              <span
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  right: '7px',
-                  top: '7px',
-                  width: '44px',
-                  height: '44px',
-                  borderRadius: '50%',
-                  background: '#FFFFFF',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
+              <span aria-hidden="true" className="nv-cta-icon">
                 <svg
                   className="nudge"
                   width="20"
@@ -362,19 +260,7 @@ export function SplashPage() {
                   <path d="M7 17L17 7M8 7h9v9" />
                 </svg>
               </span>
-              <span
-                className="gleam"
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  left: '-90px',
-                  top: 0,
-                  width: '60px',
-                  height: '58px',
-                  background:
-                    'linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent)',
-                }}
-              />
+              <span className="gleam nv-gleam" aria-hidden="true" />
             </button>
           </div>
         </div>

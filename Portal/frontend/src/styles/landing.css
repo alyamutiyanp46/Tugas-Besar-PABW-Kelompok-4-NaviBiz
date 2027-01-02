@@ -1,11 +1,164 @@
 @import './fonts/plus-jakarta-sans/fonts.css';
 
+html.nv-landing-locked,
+body.nv-landing-locked {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body.nv-landing-locked {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+}
+
 .nv-landing-page {
-  min-height: 100dvh;
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  background: var(--color-bg-outer, #e5eaf2);
+  align-items: center;
+  background: #ffffff;
+}
+
+.nv-landing {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  height: 100%;
+  max-height: 844px;
+  overflow: hidden;
+  background: #e9eeff;
+  color: #0a1024;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  isolation: isolate;
+}
+
+@media (min-width: 431px) and (min-height: 860px) {
+  .nv-landing {
+    border-radius: 34px;
+    box-shadow: 0 28px 80px rgba(16, 24, 64, 0.18);
+  }
+}
+
+.nv-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.nv-landing .chip {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgba(49, 87, 224, 0.18);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  animation: float 5s ease-in-out infinite;
+}
+
+.nv-landing .nv-card {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 1;
+  min-height: 286px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 22px;
+  border-radius: 34px;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.38));
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  color: #323c8c;
+  box-shadow: 0 18px 44px rgba(49, 87, 224, 0.18), inset 0 1px 0 #ffffff;
+  text-align: center;
+}
+
+.nv-landing .nv-brand {
+  font-size: clamp(40px, 12.3vw, 48px);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -1.8px;
+}
+
+.nv-landing .nv-tagline {
+  margin: 0;
+  font-size: clamp(19px, 5.6vw, 22px);
+  line-height: 1.3;
+  font-weight: 800;
+}
+
+.nv-landing .nv-desc {
+  margin: 0;
+  font-size: clamp(13.5px, 3.85vw, 15px);
+  line-height: 1.55;
+  font-weight: 500;
+  color: #454f80;
+}
+
+.nv-landing .nv-cta-wrap {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nv-landing .nv-cta {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  border-radius: 29px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(100deg, #7040e8, #3157e0);
+  box-shadow: 0 10px 24px rgba(65, 107, 255, 0.32);
+  color: #ffffff;
+  font: 800 18px 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.3px;
+}
+
+.nv-landing .nv-cta-icon {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nv-landing .nv-gleam {
+  position: absolute;
+  left: -90px;
+  top: 0;
+  width: 60px;
+  height: 58px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
 }
 
 .nv-landing button {
@@ -149,12 +302,21 @@
 }
 
 .nv-landing .logo {
+  position: absolute;
+  left: 50%;
+  top: clamp(88px, 17.8%, 150px);
+  z-index: 1;
+  width: min(43.6%, 170px);
+  translate: -50% 0;
   animation: float 6s ease-in-out infinite;
   filter: drop-shadow(0 14px 18px rgba(65, 107, 255, 0.35));
 }
 
-.nv-landing .chip {
-  animation: float 5s ease-in-out infinite;
+.nv-landing .nv-logo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
 @keyframes float {
@@ -257,6 +419,84 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@media (max-height: 700px) {
+  .nv-landing .logo {
+    top: clamp(68px, 14%, 110px);
+    width: min(35%, 138px);
+  }
+
+  .nv-landing .chip {
+    gap: 5px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+
+  .nv-landing .nv-card {
+    min-height: 0;
+    gap: 6px;
+    padding: 18px 20px;
+    border-radius: 30px;
+  }
+
+  .nv-landing .nv-brand {
+    font-size: clamp(34px, 10.5vw, 44px);
+  }
+
+  .nv-landing .nv-tagline {
+    font-size: clamp(18px, 5.2vw, 20px);
+  }
+
+  .nv-landing .nv-desc {
+    font-size: clamp(13px, 3.6vw, 14px);
+    line-height: 1.45;
+  }
+
+  .nv-landing .nv-cta-wrap {
+    gap: 0;
+  }
+
+  .nv-landing .nv-cta {
+    height: 52px;
+    border-radius: 26px;
+    font-size: 17px;
+  }
+
+  .nv-landing .nv-cta-icon {
+    width: 38px;
+    height: 38px;
+    top: 7px;
+    right: 7px;
+  }
+
+  .nv-landing .nv-cta-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .nv-landing .nv-gleam {
+    height: 52px;
+  }
+}
+
+@media (max-width: 360px) {
+  .nv-landing .chip {
+    gap: 5px;
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+
+  .nv-landing .nv-card {
+    left: 10px;
+    right: 10px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .nv-landing .nv-desc {
+    font-size: 13px;
   }
 }
 
