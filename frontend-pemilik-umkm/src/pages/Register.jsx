@@ -9,6 +9,8 @@ export default function Register() {
     full_name: '',
     email: '',
     whatsapp_number: '',
+    kabupaten_kota: '',
+    kecamatan: '',
     password: '',
     password_confirmation: '',
     agreed: false
@@ -27,6 +29,8 @@ export default function Register() {
     const errs = {};
     if (!form.full_name.trim()) errs.full_name = 'Nama lengkap wajib diisi.';
     if (!form.email.trim()) errs.email = 'Email wajib diisi.';
+    if (!form.kabupaten_kota.trim()) errs.kabupaten_kota = 'Kabupaten/Kota wajib diisi.';
+    if (!form.kecamatan.trim()) errs.kecamatan = 'Kecamatan wajib diisi.';
     if (!form.whatsapp_number.trim()) errs.whatsapp_number = 'Nomor telepon wajib diisi.';
     if (!form.password || form.password.length < 8) errs.password = 'Password minimal 8 karakter.';
     if (form.password !== form.password_confirmation) errs.password_confirmation = 'Konfirmasi password tidak cocok.';
@@ -45,6 +49,8 @@ export default function Register() {
         full_name: form.full_name.trim(),
         email: form.email.trim().toLowerCase(),
         whatsapp_number: form.whatsapp_number.trim(),
+        kabupaten_kota: form.kabupaten_kota.trim(),
+        kecamatan: form.kecamatan.trim(),
         password: form.password,
         password_confirmation: form.password_confirmation,
       });
@@ -56,6 +62,8 @@ export default function Register() {
       localStorage.setItem('navibiz_token', result.accessToken);
       localStorage.setItem('navibiz_user', JSON.stringify({
         ...user,
+        kabupaten_kota: form.kabupaten_kota.trim(),
+        kecamatan: form.kecamatan.trim(),
         full_name: user.full_name || user.name || form.full_name.trim(),
         whatsapp_number: user.whatsapp_number || user.phone || form.whatsapp_number.trim(),
       }));
@@ -133,6 +141,16 @@ export default function Register() {
             {errors.whatsapp_number && <div className="weak-text" style={{ textAlign: 'left' }}>{errors.whatsapp_number}</div>}
           </div>
 
+          <div className="input-group-new">
+            <label className="label-new" htmlFor="register-city">Kabupaten/Kota</label>
+            <input id="register-city" className="input-new" type="text" placeholder="cth: Kota Bandung" value={form.kabupaten_kota} onChange={set('kabupaten_kota')} />
+            {errors.kabupaten_kota && <div className="weak-text">{errors.kabupaten_kota}</div>}
+          </div>
+          <div className="input-group-new">
+            <label className="label-new" htmlFor="register-district">Kecamatan</label>
+            <input id="register-district" className="input-new" type="text" placeholder="cth: Coblong" value={form.kecamatan} onChange={set('kecamatan')} />
+            {errors.kecamatan && <div className="weak-text">{errors.kecamatan}</div>}
+          </div>
           {/* Password */}
           <div className="input-group-new">
             <label className="label-new">Password</label>
